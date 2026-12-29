@@ -722,7 +722,8 @@ a{color:var(--green)}
 .chip:nth-child(1) b{color:var(--green)}.chip:nth-child(2) b{color:var(--purple)}.chip:nth-child(3) b{color:var(--blue)}.chip:nth-child(4) b{color:var(--orange)}.chip:nth-child(5) b{color:var(--pink)}
 @media(min-width:800px){.map{height:60vh}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 .cost{margin:9px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);overflow-wrap:anywhere}
-.split{grid-column:1/-1;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:16px}#cheapBtn[aria-pressed=true]{background:var(--green);color:var(--panel);border-color:var(--green)}
+.split{grid-column:1/-1;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:16px}.tick{display:inline-flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);cursor:pointer}.tick:has(:checked){border-color:var(--accent)}
+#cheapBtn[aria-pressed=true]{background:var(--green);color:var(--panel);border-color:var(--green)}
 .tiles{display:flex;flex-wrap:wrap;gap:4px}.tile{flex:1 1 110px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:4px 9px;border-radius:7px;font-size:13px}.tile b{font-size:18px}.cost s{font-size:12px;color:var(--muted)}.cost td s+b{font-size:17px}
 .cost table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;margin:0 0 4px}
 .cost th,.cost td{padding:6px 4px;text-align:center;border-radius:7px;vertical-align:top}
@@ -760,6 +761,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <input id="search" type="search" placeholder="Search suburb, postcode, station or operator…" aria-label="Search stations">
 <button class="primary" id="refresh">Refresh stations</button>
 <button id="cheapBtn" aria-pressed="false">↓ Cheapest first</button>
+<label class="tick"><input type="checkbox" id="closestBox"> Closest to me</label>
 <button id="favfilter" aria-pressed="false">★ Favourites</button>
 <button id="addOpen">＋ Add missing charger</button>
 </div>
@@ -1390,7 +1392,7 @@ function card(s,i){
  return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||(s.near?'Near '+s.near:'Street address not supplied'))}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
 }
 function renderList(){
- const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';
+ const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';if(!locating)$('closestBox').checked=!!me&&$('sort').value==='dist';
  let list=current;const rad=radiusKm();if(rad)list=list.filter(s=>s.d<=rad);const inRad=list.length;
  if($('inView').checked&&map){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
  const page=list.slice(0,shown),known=cheap?list.filter(s=>s.best<Infinity).length:0;
@@ -1596,6 +1598,14 @@ $('radius').addEventListener('change',async()=>{
 $('results').addEventListener('click',e=>{const b=e.target.closest('[data-radius]');if(b){$('radius').value=b.dataset.radius;zoomRadius();render()}});
 $('favfilter').onclick=()=>{onlyFaves=!onlyFaves;$('favfilter').textContent=onlyFaves?'Show all stations':'★ Favourites';$('favfilter').setAttribute('aria-pressed',onlyFaves);render()};
 // One tap for cheapest first, another for nearest first. Chargers without a total follow, nearest first.
+// Ticked when the list is sorted nearest first from the driver's position. Unticking swaps to cheapest, so one of the two stays on.
+let locating=false;
+$('closestBox').onchange=async()=>{const b=$('closestBox');
+ if(!b.checked){$('sort').value='cheap';render();return}
+ const before=$('sort').value;
+ if(!me){locating=true;try{await getLocation()}catch(e){locating=false;renderList();toast(e.message+' Closest to me needs your location.',8000);return}locating=false;
+  if($('sort').value!==before){renderList();return}}
+ locNote='';$('sort').value='dist';render();$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('cheapBtn').onclick=()=>{const on=$('sort').value!=='cheap';$('sort').value=on?'cheap':'dist';render();if(on)$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('near').onclick=async()=>{
  selectTab('find');$('near').disabled=true;
