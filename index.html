@@ -682,8 +682,8 @@ nav button,.btn,button{font:inherit;cursor:pointer;border-radius:10px;border:1px
 button:disabled{opacity:.55;cursor:progress}
 .primary{background:var(--accent)!important;color:var(--onaccent)!important;border-color:var(--accent)!important;font-weight:700}
 nav button{border-color:color-mix(in srgb,var(--c) 45%,var(--line));color:var(--ink)}nav button[aria-selected="true"]{background:var(--c)!important;color:var(--onaccent)!important;border-color:var(--c)!important;font-weight:700}
-[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=free]{--c:var(--amber)}[data-tab=live]{--c:var(--pink)}[data-tab=cost]{--c:var(--teal)}[data-tab=vehicles]{--c:var(--orange)}
-#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#free{--accent:var(--amber)}#live{--accent:var(--pink)}#cost{--accent:var(--teal)}#vehicles{--accent:var(--orange)}
+[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=log]{--c:var(--green)}[data-tab=free]{--c:var(--amber)}[data-tab=live]{--c:var(--pink)}[data-tab=cost]{--c:var(--teal)}[data-tab=vehicles]{--c:var(--orange)}
+#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#log{--accent:var(--green)}#free{--accent:var(--amber)}#live{--accent:var(--pink)}#cost{--accent:var(--teal)}#vehicles{--accent:var(--orange)}
 .panel>.card,.panel>.filters{border-top:3px solid var(--accent)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .panel{display:none}.panel.active{display:block}
@@ -704,7 +704,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0
 .station{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--sc,var(--blue));border-radius:13px;padding:13px}.station h3{font-size:16px;margin:0 0 5px}
 .station p,.muted{font-size:13px;color:var(--muted);margin:5px 0}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .pill{background:color-mix(in srgb,currentColor 16%,transparent);color:var(--blue);font-size:11px;border-radius:20px;padding:4px 8px;font-weight:600}.pill.kw{color:var(--purple)}.pill.dist{color:var(--teal)}.pill.ok{color:var(--green)}.pill.warn{color:var(--amber)}.pill.bad{color:var(--red)}.pill.free{color:var(--amber)}.pill.src{color:var(--pink)}
-.station button,.station a.btn{padding:6px 8px;margin:6px 4px 0 0;font-size:12px}
+.station button,.station a.btn,.stop button{padding:6px 8px;margin:6px 4px 0 0;font-size:12px}
 .note{font-size:12px;color:var(--amber);line-height:1.5}.status{font-size:13px;color:var(--muted);padding:8px 1px}
 .card h2{font-size:17px;margin:0 0 8px}.card h3{font-size:15px;margin:0 0 7px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}.field label{font-size:12px;color:var(--muted)}
@@ -740,6 +740,9 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.slim u{color:var(--green);white-space:nowrap}
 .mynote{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;margin:7px 0 0;padding:5px 9px;border-left:3px solid var(--amber);border-radius:6px;background:var(--panel2);color:var(--ink)}dialog textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;resize:vertical}
 #session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
+.scost{margin:4px 0}.stop .scost b{font-size:18px;color:var(--green)}.stop .scost.none b{font-size:14px;color:var(--amber)}.result.gap{border:1px solid var(--amber)}
+.month{border-top:1px solid var(--line)}.month summary{cursor:pointer;padding:12px 0}.month summary b{margin-right:10px}.month summary span{color:var(--muted);font-size:13px}
+.entry{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;margin:0 0 8px;background:var(--panel2);border-radius:10px}.entry strong{font-size:18px;color:var(--green)}.entry .acts{grid-column:1/-1}.entry button{padding:6px 10px;font-size:12px;margin:4px 6px 0 0}
 @media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
 </head>
@@ -749,6 +752,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <nav role="tablist" aria-label="Sections">
 <button role="tab" aria-selected="true" aria-controls="find" id="tab-find" data-tab="find">Find chargers</button>
 <button role="tab" aria-selected="false" aria-controls="trip" id="tab-trip" data-tab="trip" tabindex="-1">Trip planner</button>
+<button role="tab" aria-selected="false" aria-controls="log" id="tab-log" data-tab="log" tabindex="-1">Charging log</button>
 <button role="tab" aria-selected="false" aria-controls="free" id="tab-free" data-tab="free" tabindex="-1">Free charging</button>
 <button role="tab" aria-selected="false" aria-controls="live" id="tab-live" data-tab="live" tabindex="-1">Live status</button>
 <button role="tab" aria-selected="false" aria-controls="cost" id="tab-cost" data-tab="cost" tabindex="-1">Cost calculator</button>
@@ -821,6 +825,8 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div class="field"><label for="chargeTo">Charge to at stops (%)</label><input id="chargeTo" type="number" inputmode="numeric" min="30" max="100" value="80"></div>
 <div class="field"><label for="buffer">Conditions buffer (%)</label><input id="buffer" type="number" inputmode="numeric" min="0" max="60" value="10"></div>
 <div class="field"><label for="detour">Max charger detour (km)</label><select id="detour"><option>2</option><option selected>5</option><option>10</option><option>20</option></select></div>
+<div class="field"><label for="tripBy">Choose stops by</label><select id="tripBy"><option value="cheap">Lower cost</option><option value="fast">Fastest</option></select></div>
+<div class="field"><label for="tripLeave">Leaving (blank means now)</label><input id="tripLeave" type="datetime-local"></div>
 <div class="field"><label for="tripKm">Trip distance (km)</label><input id="tripKm" type="number" inputmode="decimal" min="1" placeholder="Auto from route"></div>
 </div>
 <div class="row" style="margin-top:12px"><button class="primary" id="planTrip">Plan trip</button><button id="swapTrip" aria-label="Swap start and destination">⇅ Swap</button></div>
@@ -828,6 +834,12 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="tripMapWrap" class="hidden"><div id="tripMap" class="map" role="region" aria-label="Route map"></div></div>
 <div id="tripOutput" class="hidden"></div>
 </div>
+</section>
+
+<!-- LOG -->
+<section id="log" class="panel" role="tabpanel" aria-labelledby="tab-log">
+<div class="card"><h2>Charging log</h2><div class="metrics" id="logNow"></div><div id="logMonths"></div>
+<p class="small">Saved on this device only. “Back up” in Settings includes it.</p></div>
 </section>
 
 <!-- FREE -->
@@ -903,11 +915,11 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="cacheInfo" class="status"></div>
 <div class="row"><label class="check"><input type="checkbox" id="useOsm"> Include chargers from OpenStreetMap (fills gaps such as Exploren sites)</label></div>
 <div class="row" style="align-items:center"><div class="field" style="max-width:240px"><label for="theme">Colour theme</label><select id="theme"><option value="dark">Colourful dark</option><option value="light">Light</option></select></div><label class="check"><input type="checkbox" id="darkTiles"> Dark map style</label></div>
-<div class="row"><button id="exportData">Back up favourites, vehicles, my chargers, prices &amp; notes</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
+<div class="row"><button id="exportData">Back up favourites, vehicles, my chargers, prices, notes &amp; log</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
 <p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use the Live status tab for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
 <p class="small">Version <span id="ver"></span></p>
 </details>
-<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Postcodes and nearest streets: incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement. Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, notes, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
+<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Postcodes and nearest streets: incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement. Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, notes, your charging log, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
 </main>
 <dialog id="noteDlg" aria-labelledby="nTitle"><form id="noteForm">
 <h2 id="nTitle"></h2>
@@ -915,8 +927,18 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div class="field"><label for="nText">Your note</label><textarea id="nText" rows="3" maxlength="300" placeholder="e.g. behind the library, gate shuts at 9pm"></textarea></div>
 <div class="row" style="margin-top:12px"><button type="submit" class="primary">Save note</button><button type="button" id="nCancel">Cancel</button><button type="button" id="nRemove">Delete note</button></div>
 </form></dialog>
+<dialog id="logDlg" aria-labelledby="lTitle"><form id="logForm" novalidate>
+<h2 id="lTitle"></h2>
+<div class="field"><label for="lDate">Date</label><input id="lDate" type="date"></div>
+<div class="row"><div class="field"><label for="lKwh">Energy (kWh)</label><input id="lKwh" type="number" inputmode="decimal" min="0" step="any"></div><div class="field"><label for="lPaid">Paid ($)</label><input id="lPaid" type="number" inputmode="decimal" min="0" step="any"></div></div>
+<div class="small" id="lEcho" aria-live="polite" style="margin-top:6px"></div>
+<label class="check" id="lPriceWrap"><input type="checkbox" id="lPrice"> Update this charger’s price next</label>
+<p class="note" id="lErr" role="alert"></p>
+<div class="row"><button type="submit" class="primary">Save charge</button><button type="button" id="lCancel">Cancel</button></div>
+</form></dialog>
 <dialog id="priceDlg" aria-labelledby="pTitle"><form id="priceForm" novalidate>
 <h2 id="pTitle"></h2><p class="muted">Enter the price before any discount. Your price replaces the listed one.</p>
+<p class="result small hidden" id="pFrom2"></p>
 <div class="field"><label for="pKwh">Price per kWh (cents)</label><input id="pKwh" type="number" inputmode="decimal" min="0" step="any"><span class="small" id="pEcho" aria-live="polite"></span></div>
 <div class="field" id="pPlugWrap"><label for="pPlug">Which plug is this for?</label><select id="pPlug"><option value="DC">Fast (DC)</option><option value="AC">Slow (AC)</option></select></div>
 <div class="field"><label for="pFee">Session fee ($), if any</label><input id="pFee" type="number" inputmode="decimal" min="0" step="any"></div>
@@ -942,9 +964,9 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.10.0';
+const APP_VERSION='5.11.0';
 const $=id=>document.getElementById(id);
-const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes'};
+const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes',log:'evcf-log'};
 const PAGE=60;
 let stations=[],me=null,onlyFaves=false,shown=PAGE,dataTime=0;
 const favs=new Set(JSON.parse(localStorage.getItem(LS.favs)||'[]'));
@@ -1156,6 +1178,15 @@ function mergeNotes(list){for(const r of list||[]){const c=cleanNote(r);if(c&&!(
 function noteBox(id){const r=noteFor.get(String(id));return `<div class="mynote${r?'':' hidden'}" data-notebox="${esc(id)}">${r?`${r.byo?'<b>Bring your own cable</b>':''}${r.byo&&r.n?'\n':''}${esc(r.n)}`:''}</div>`}
 const noteLabel=id=>noteFor.has(String(id))?'Edit note':'＋ Add note';
 
+// The charging log: {entryId: record}. d is the day (YYYY-MM-DD), paid is dollars, sid the charger. Deleted ones stay as {id,u,del:1}, like prices.
+const cleanLog=r=>{if(!r||typeof r!=='object'||!/^log-\w+$/.test(r.id)||!Number.isFinite(+r.u))return null;const id=r.id.slice(0,60),u=+r.u;if(r.del)return {id,u,del:1};
+ const d=String(r.d||''),day=new Date(d+'T00:00:00Z');if(!/^\d{4}-\d\d-\d\d$/.test(d)||Number.isNaN(+day)||day.toISOString().slice(0,10)!==d)return null;
+ const ok=(v,hi)=>typeof v==='number'&&v>=0&&v<=hi;if(!ok(r.kwh,500)||!r.kwh||!ok(r.paid,1000)||!inAus(+r.lat,+r.lon))return null;
+ return {id,u,d,kwh:r.kwh,paid:r.paid,sid:String(r.sid??'').slice(0,60),lat:+r.lat,lon:+r.lon,op:String(r.op||'').slice(0,60),name:String(r.name||'').slice(0,120)}};
+let log={};try{for(const r of Object.values(JSON.parse(localStorage.getItem(LS.log)||'{}')||{})){const c=cleanLog(r);if(c)log[c.id]=c}}catch{}
+function saveLog(){try{localStorage.setItem(LS.log,JSON.stringify(log));return true}catch{toast('This browser would not save the charge.');return false}}
+function mergeLog(list){for(const r of list||[]){const c=cleanLog(r);if(c&&!(log[c.id]?.u>=c.u))log[c.id]=c}saveLog();renderLog()}
+
 // Reads a recorded price into something that can be totalled, or returns {why} when it can't be done without guessing.
 const listedCache=new Map();
 function listedPrice(cost){if(!listedCache.has(cost))listedCache.set(cost,readListed(cost));return listedCache.get(cost)}
@@ -1219,16 +1250,17 @@ const CLUB=/\b(raa|nrma|racv|racq|rac|ract)\b/i;
 const memberSite=s=>session.disc>0&&(s.op==='NRMA'||s.op==='RAA'||s.op==='RACV'||s.op==='RACQ'||s.op==='Chargefox')&&(session.discAt==='all'||CLUB.test(`${s.op} ${s.t} ${s.x||''}`));
 const sessionOk=()=>session.to>session.from&&getV(session.car).battery>0;
 // Every way this car could charge here. Each has lo/hi totals in dollars, or a "why" when no total can be given.
-function quotes(s,now=new Date()){
- if(!sessionOk())return [];
+// stop is a trip planner stop: {kwh, mins, joltUsed}. It is always fast (DC) charging and ignores the Find screen's filters.
+function quotes(s,now=new Date(),stop=null){
+ if(!stop&&!sessionOk())return [];
  const v=getV(session.car),mine=priceFor.get(String(s.id)),top=k=>Math.max(0,...s.c.filter(c=>plugKind(c.t)===k).map(c=>c.kw));
  let kinds=s.teslaOnly?[]:[...(s.plugs.has('ccs2')?[['DC',s.cap?Math.min(top('ccs2')||s.cap,s.cap):top('ccs2')]]:[]),...(s.plugs.has('type2')?[['AC',top('type2')]]:[])];
  if(!s.c.length&&!s.teslaOnly)kinds=[['',0]];
- const sp=$('speed').value;if(sp==='ac')kinds=kinds.filter(k=>k[0]==='AC');else if(['dc','rapid','ultra'].includes(sp))kinds=kinds.filter(k=>k[0]==='DC');
+ const sp=stop?'dc':$('speed').value;if(sp==='ac')kinds=kinds.filter(k=>k[0]==='AC');else if(['dc','rapid','ultra'].includes(sp))kinds=kinds.filter(k=>k[0]==='DC');
  if(!kinds.length)return [{why:s.c.length||s.teslaOnly?'No plug recorded here that fits this car.':'Plug not recorded.',nofit:true}];
- const both=kinds.length>1,need=v.battery*(session.to-session.from)/100;
+ const both=kinds.length>1,need=stop?stop.kwh:v.battery*(session.to-session.from)/100;
  const out=kinds.map(([kind,kw])=>{
-  const kwh=kind==='AC'?need/AC_KEPT:need,mins=chargeMins(session.car,kind,kw,session.from,session.to),o={kind,kw,kwh,mins};
+  const kwh=kind==='AC'?need/AC_KEPT:need,mins=stop?stop.mins:chargeMins(session.car,kind,kw,session.from,session.to),o={kind,kw,kwh,mins};
   // Some Jolt sites are listed without an operator; seven free kWh a day is Jolt's own offer.
   const jolt=s.op==='JOLT'||/\bjolt\b/i.test(s.cost)||listedPrice(s.cost).freeKwh===7;o.jolt=jolt;
   let r,L;
@@ -1248,7 +1280,7 @@ function quotes(s,now=new Date()){
    if(r&&memberSite(s)){const f=1-session.disc/100;r={...r,lo:r.lo*f,hi:r.hi*f};o.disc=true}
   }
   let billed=kwh,fee=L.fee||0;
-  if(jolt){const used=session.joltUsed===dayKey();if(!used){billed=Math.max(0,kwh-session.joltFree);o.freeKwh=Math.min(kwh,session.joltFree)}if(mine?.fee==null)fee=session.joltFee;
+  if(jolt){const used=stop?stop.joltUsed:session.joltUsed===dayKey();if(!used){billed=Math.max(0,kwh-session.joltFree);o.freeKwh=Math.min(kwh,session.joltFree)}if(mine?.fee==null)fee=session.joltFee;
    if(!r){if(billed>0)return {...o,freeKwh:0,why:'No price listed past the free allowance.'};r={lo:0,hi:0}}}
   else if(L.freeKwh)billed=Math.max(0,kwh-L.freeKwh),o.freeKwh=Math.min(kwh,L.freeKwh);
   if(L.perMin&&mins==null)return {...o,why:'Charged by the minute, and the speed isn’t recorded.'};
@@ -1305,7 +1337,7 @@ function initMap(){
 function showMe(){if(!map||!me)return;if(meMarker)meMarker.setLatLng(me);else meMarker=L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#2d8cff',fillOpacity:1}).addTo(map).bindTooltip('You are here')}
 function popupHtml(s){
  const d=me?` · ${fmtKm(km(me,[s.lat,s.lon]))} away`:'';
- return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${quoteHtml(s)}${costHtml(s)}<div>${actions(s,priceBtn(s))}</div>`;
+ return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${quoteHtml(s)}${costHtml(s)}<div>${actions(s,priceBtn(s)+logBtn(s))}</div>`;
 }
 // Networks' own apps. None documents a link to one exact station, so this opens the app's store page (which shows "Open" once
 // installed) and copies the station's address to paste into the app's search. On a computer it opens the network's website.
@@ -1325,6 +1357,7 @@ function appLink(s){const a=APPS[s.op];if(!a)return null;const ios=`https://apps
  const url=direct||(PHONE==='ios'?ios:PHONE==='and'?play||a.web:a.web||play);return {url,direct:!!direct,label:direct?`Open ${a.n} app`:PHONE==='ios'?`${a.n} in App Store`:PHONE==='and'&&play?`${a.n} in Play Store`:`${a.n} ${a.web?'website':'app'}`,copy:[s.addr,s.town,s.st].filter(Boolean).join(', ')}}
 function appButton(s){const a=appLink(s);return a?`<a class="btn primary" data-app="${esc(a.copy)}" href="${esc(a.url)}"${a.direct?'':' target="_blank"'} rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">${esc(a.label)} ↗</a>`:''}
 const priceBtn=s=>`<button data-price="${esc(s.id)}">${priceFor.has(String(s.id))?'Edit my price':'＋ Add a price'}</button>`;
+const logBtn=s=>`<button data-log="${esc(s.id)}">Log charge</button>`;
 function actions(s,extra=''){return noteBox(s.id)+appButton(s)+`<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a><button data-note="${esc(s.id)}">${noteLabel(s.id)}</button>${s.src==='mine'?`<button data-edit="${esc(s.id)}">Edit</button><button data-remove="${esc(s.id)}">Remove</button>`:''}${extra}`}
 function renderMap(list){
  if(!map)return;markerLayer.clearLayers();markerById.clear();
@@ -1389,7 +1422,7 @@ function filtered(){
 function card(s,i){
  const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity;
  const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
- return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||(s.near?'Near '+s.near:'Street address not supplied'))}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
+ return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||(s.near?'Near '+s.near:'Street address not supplied'))}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+logBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
 }
 function renderList(){
  const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';if(!locating)$('closestBox').checked=!!me&&$('sort').value==='dist';
@@ -1578,6 +1611,9 @@ document.addEventListener('click',e=>{
   if(onlyFaves)render();return}
  if(b.dataset.price){openPrice(b.dataset.price);return}
  if(b.dataset.note){openNote(b.dataset.note);return}
+ if(b.dataset.log){openLog(byId(b.dataset.log));return}
+ if(b.dataset.logedit){openLog(null,log[b.dataset.logedit]);return}
+ if(b.dataset.logdel){if(b.dataset.sure)storeLog({id:b.dataset.logdel,u:Date.now(),del:1},'Charge deleted.');else{b.dataset.sure='1';b.textContent='Tap again to delete'}return}
  if(b.dataset.dir){const [a,c]=b.dataset.dir.split(',');window.open(gmaps(a,c),'_blank','noopener');return}
  if(b.dataset.edit){const m=mine.find(x=>x.id===b.dataset.edit);if(m)openAdd(m);return}
  if(b.dataset.remove){if(b.dataset.sure){mine=mine.filter(x=>x.id!==b.dataset.remove);saveMine();map?.closePopup();rebuild();toast('Charger removed.')}else{b.dataset.sure='1';b.textContent='Tap again to remove'}return}
@@ -1619,7 +1655,7 @@ const sessionInput=debounce(()=>{
  const pct=(id,k)=>{const n=num(id);if(Number.isFinite(n))session[k]=n};
  for(const [id,k] of [['sFrom','from'],['sTo','to'],['sDisc','disc'],['sJoltFree','joltFree'],['sJoltFee','joltFee']])pct(id,k);
  session.car=$('sCar').value;session.discAt=$('sDiscAt').value;session.joltUsed=$('sJoltUsed').checked?dayKey():'';
- session=cleanSession(session);saveSession();showSession();refreshCosts()},250);
+ session=cleanSession(session);saveSession();showSession();refreshCosts();refreshTrip()},250);
 ['sCar','sFrom','sTo','sDisc','sDiscAt','sJoltFree','sJoltFee','sJoltUsed'].forEach(id=>$(id).addEventListener('input',sessionInput));
 ['sFrom','sTo','sDisc','sJoltFree','sJoltFee'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(showSession,300)));
 // Prices depend on the time, and Jolt's free energy on the day, so refresh both when the app is reopened.
@@ -1639,14 +1675,17 @@ let pricing=null;
 // Accepts 55 (cents) or 0.55 (dollars). Returns $/kWh, or NaN.
 const readPrice=id=>{const n=num(id);return n<0||n>300?NaN:n>0&&n<3?n:n/100};
 const hhmm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,toMin=v=>{const m=/^(\d\d):(\d\d)/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
-function openPrice(id){
- const s=byId(id);if(!s)return;const r=priceFor.get(String(id));pricing={s,r};
+// A logged charge can suggest a price, never save one: its total may hide a fee, a discount or two rates. "from" is that charge.
+function openPrice(id,from){
+ const s=byId(id);if(!s)return;const r=priceFor.get(String(id)),hint=from&&suggestPrice(s,r,from);pricing={s,r,hint};
  $('pTitle').textContent=s.t;$('pFee').placeholder=s.op==='JOLT'?session.joltFee.toFixed(2):'0.00';
  const two=s.plugs.has('ccs2')&&s.plugs.has('type2');$('pPlugWrap').classList.toggle('hidden',!two);$('pPlug').value=r?.plug||'DC';
  // A member discount the app already takes off carries over, so saving a price here doesn't lose it. It is never taken off twice.
  const d=r||(memberSite(s)?{dp:session.disc,dn:'member'}:{});
  $('pDisc').value=d.dp||(d.dc?+(d.dc*100).toFixed(2):'');$('pUnit').value=d.dc?'dc':'dp';$('pDiscName').value=d.dn||'';
- fillPrice(r||listedAs(s,two?'DC':''));$('pRemove').classList.toggle('hidden',!r);$('pErr').textContent='';$('priceDlg').showModal();$('pKwh').focus();
+ fillPrice(r||listedAs(s,two?'DC':''));
+ if(hint?.p!=null){$('pDisc').value='';$('pDiscName').value='';fillPrice({p:hint.p})}
+ $('pFrom2').textContent=hint?hint.text:'';$('pFrom2').classList.toggle('hidden',!hint);$('pRemove').classList.toggle('hidden',!r);$('pErr').textContent='';$('priceDlg').showModal();$('pKwh').focus();
 }
 function fillPrice(r){
  $('pKwh').value=r?+(r.p*100).toFixed(2):'';$('pFee').value=r?.fee??'';
@@ -1662,10 +1701,16 @@ function discountIn(){const n=num('pDisc');if($('pDisc').value===''||n===0)retur
  if($('pUnit').value==='dp')return n>0&&n<=100?{dp:n,...dn}:null;const c=n<1?n:n/100;return n>0&&c<=3?{dc:c,...dn}:null}
 function priceEcho(){const p=readPrice('pKwh'),d=discountIn(),ok=$('pKwh').value!==''&&!Number.isNaN(p);$('pEcho').textContent=$('pKwh').value===''?'Type cents, such as 55.':Number.isNaN(p)?'That price looks too high. Use cents, such as 55.':p===0?'Free':`${cents(p)} per kWh`;
  const q=$('pKwh2').value===''?NaN:readPrice('pKwh2');$('pPay').textContent=ok&&d&&(d.dp||d.dc)?`You pay ${cents(ownPays(d,p))} per kWh${Number.isNaN(q)?'':`, or ${cents(ownPays(d,q))} at the other times you set`}.`:''}
-$('pPlug').addEventListener('change',()=>{if(!pricing.r)fillPrice(listedAs(pricing.s,$('pPlug').value))});
+$('pPlug').addEventListener('change',()=>{if(!pricing.r&&pricing.hint?.p==null)fillPrice(listedAs(pricing.s,$('pPlug').value))});
 $('priceForm').addEventListener('input',()=>{$('pErr').textContent='';priceEcho()});
+function suggestPrice(s,r,e){
+ const avg=e.paid/e.kwh,L=listedPrice(s.cost),said=`You paid ${dollars(e.paid)} for ${e.kwh} kWh, which is ${cents(avg)} per kWh all up.`;
+ const detail=r?r.p2!=null||r.fee||r.dp||r.dc:L.fee||L.min||L.perMin||L.freeKwh||L.groups?.some(g=>g.rates)||s.op==='JOLT';
+ // Where a fee, discount or second rate is already known, one average would wipe out better detail. Under 3c, the box would read it as dollars.
+ if(detail||avg>3||avg<.03)return {text:said+' That can include fees, discounts or more than one rate, so the price below is unchanged. Edit it if it’s out of date.'};
+ return {p:+avg.toFixed(3),text:said+' If that included a session fee or a mix of peak and off-peak, correct it below before saving.'}}
 $('pCancel').onclick=()=>$('priceDlg').close();
-function storePrice(rec,msg){const old=prices;prices={...prices,[rec.id]:rec};if(!savePrices()){prices=old;return}linkPrices();map?.closePopup();$('priceDlg').close();refreshCosts();toast(msg)}
+function storePrice(rec,msg){const old=prices;prices={...prices,[rec.id]:rec};if(!savePrices()){prices=old;return}linkPrices();map?.closePopup();$('priceDlg').close();refreshCosts();refreshTrip();toast(msg)}
 $('pRemove').onclick=()=>storePrice({id:pricing.r.id,u:Date.now(),del:1},'Your price was removed.');
 $('priceForm').onsubmit=e=>{e.preventDefault();const {s,r}=pricing,bad=m=>{$('pErr').textContent=m};
  const p=readPrice('pKwh');if($('pKwh').value===''||Number.isNaN(p))return bad('Enter the price per kWh in cents, such as 55.');
@@ -1676,6 +1721,39 @@ $('priceForm').onsubmit=e=>{e.preventDefault();const {s,r}=pricing,bad=m=>{$('pE
  const d=discountIn();if(!d)return bad($('pUnit').value==='dp'?'Enter a discount between 0% and 100%.':'Enter the discount in cents, such as 5.');
  if(d.dc>Math.min(p,rec.p2??p))return bad('The discount is more than the price.');Object.assign(rec,d);
  const c=cleanPrice(rec);if(!c)return bad('That price could not be saved.');storePrice(c,'Price saved in this browser.')};
+
+/* ---------- charging log ---------- */
+let logging=null;
+// The charger an entry was made at. Ids can change when the list is updated, so fall back to the same network within 100 m.
+function logStation(e){const s=byId(e.sid);if(s)return s;let hit=null,best=.1;for(const x of stations){if(x.op!==e.op||Math.abs(x.lat-e.lat)>.002)continue;const d=km([x.lat,x.lon],[e.lat,e.lon]);if(d<best){best=d;hit=x}}return hit}
+function openLog(s,e){
+ if(!s&&!e)return;s=s||logStation(e);logging={s,e};
+ $('lTitle').textContent=e?e.name:s.t;$('lDate').max=dayKey();$('lDate').value=e?e.d:dayKey();$('lKwh').value=e?e.kwh:'';$('lPaid').value=e?e.paid:'';
+ $('lPriceWrap').classList.toggle('hidden',!s);$('lPrice').checked=!!s&&!e&&!knownPrices(s).G.length;
+ $('lErr').textContent='';logEcho();$('logDlg').showModal();if(!e)$('lKwh').focus()}
+function logEcho(){const k=num('lKwh'),p=num('lPaid');$('lEcho').textContent=k>0&&p>=0?`That is ${cents(p/k)} per kWh all up.`:''}
+function storeLog(rec,msg){const old=log;log={...log,[rec.id]:rec};if(!saveLog()){log=old;return false}renderLog();toast(msg);return true}
+$('logForm').addEventListener('input',()=>{$('lErr').textContent='';logEcho()});
+$('lCancel').onclick=()=>$('logDlg').close();
+$('logForm').onsubmit=ev=>{ev.preventDefault();const {s,e}=logging,bad=m=>{$('lErr').textContent=m},d=$('lDate').value,kwh=num('lKwh'),paid=num('lPaid');
+ if(!d||d>dayKey())return bad('Enter the date you charged, up to today.');
+ if(!(kwh>0&&kwh<=500))return bad('Enter the energy in kWh, such as 42.5.');
+ if(!(paid>=0&&paid<=1000))return bad('Enter what you paid in dollars. Use 0 if it was free.');
+ const at=e||{sid:String(s.id),lat:s.lat,lon:s.lon,op:s.op,name:s.t},c=cleanLog({...at,id:e?.id||'log-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),u:Date.now(),d,kwh,paid:Math.round(paid*100)/100});
+ if(!c)return bad('That charge could not be saved.');
+ if(!storeLog(c,e?'Charge updated.':'Charge saved in your log.'))return;
+ $('logDlg').close();if(s&&$('lPrice').checked)openPrice(s.id,c)};
+const logSum=L=>({n:L.length,kwh:L.reduce((t,e)=>t+e.kwh,0),paid:L.reduce((t,e)=>t+Math.round(e.paid*100),0)/100});
+const monthName=m=>new Date(+m.slice(0,4),m.slice(5)-1,1).toLocaleDateString('en-AU',{month:'long',year:'numeric'});
+function renderLog(){
+ const all=Object.values(log).filter(e=>!e.del).sort((a,b)=>b.d.localeCompare(a.d)||b.u-a.u),by=new Map();
+ all.forEach(e=>{const m=e.d.slice(0,7);if(!by.has(m))by.set(m,[]);by.get(m).push(e)});
+ const now=logSum(by.get(dayKey().slice(0,7))||[]),kw=x=>`${+x.toFixed(1)} kWh`;
+ $('logNow').innerHTML=`<div class="metric"><span>Spent this month</span><strong>${dollars(now.paid)}</strong></div><div class="metric"><span>Energy this month</span><strong>${kw(now.kwh)}</strong></div>${now.kwh?`<div class="metric"><span>Average this month</span><strong>${cents(now.paid/now.kwh)}/kWh</strong></div>`:''}`;
+ const open=new Set([...document.querySelectorAll('#logMonths details[open]')].map(d=>d.dataset.month)),had=!!document.querySelector('#logMonths details');
+ $('logMonths').innerHTML=all.length?[...by].map(([m,L],i)=>{const t=logSum(L);return `<details class="month" data-month="${m}"${(had?open.has(m)||L.some(e=>e.u>Date.now()-2000):i===0)?' open':''}><summary><b>${monthName(m)}</b><span>${dollars(t.paid)} · ${kw(t.kwh)} · ${t.n} charge${t.n>1?'s':''}</span></summary>${L.map(e=>`<div class="entry"><div><b>${esc(e.name)}</b><div class="small">${new Date(e.d+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})} · ${e.kwh} kWh · ${cents(e.paid/e.kwh)}/kWh</div></div><strong>${dollars(e.paid)}</strong><div class="acts"><button data-logedit="${e.id}">Edit</button><button data-logdel="${e.id}">Delete</button></div></div>`).join('')}</details>`}).join(''):'<p class="muted">Nothing logged yet. Tap “Log charge” on any charger to add what you paid.</p>'}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderLog()});
+renderLog();
 
 /* ---------- free tab ---------- */
 function updateFreeSummary(){const n=stations.filter(s=>s.price==='free').length,c=stations.filter(s=>s.price==='cond').length;$('freeResults').textContent=stations.length?`${n} records explicitly list free charging; ${c} more mention free with conditions.`:'Load station data first (Settings at the bottom of the page).'}
@@ -1759,27 +1837,61 @@ function stationsAlong(samples,maxOff,from=stations){
  }
  return res.sort((a,b)=>a.along-b.along);
 }
-function planStops(o){
+// One run along the route. With no "cheap" it takes the fastest charger late in each leg. With it, it takes the lowest price per kWh
+// among chargers past "win" of the leg that cost at most "slack" more minutes than that fastest one.
+function planStops(o,win=.6,slack=null){
  const kmPerPct=o.cap/100/(o.cons*(1+o.buffer/100))*100; // km per 1% battery
- let pos=0,soc=o.start;const stops=[];
+ const eff=c=>Math.min(siteKw(c.s)||50,o.carDc),joltDays=new Set();
+ let pos=0,soc=o.start,spent=0;const stops=[];
+ const visit=c=>{
+  const arr=soc-(c.along-pos)/kmPerPct,need=o.arrive+(o.total-c.along)/kmPerPct+3;
+  const target=Math.max(arr,Math.min(o.chargeTo,Math.ceil(need))),kwh=(target-arr)/100*o.cap,mins=kwh/(eff(c)*.75)*60;
+  return {...c,arr,target,kwh,mins,extra:c.off*2/50*60,at:new Date(o.leave.getTime()+(o.drive*c.along/o.total+spent)*60e3)}};
+ const price=x=>{const day=dayKey(x.at);x.q=quotes(x.s,x.at,{kwh:x.kwh,mins:siteKw(x.s)?x.mins:null,joltUsed:joltDays.has(day)||session.joltUsed===day})[0];return x};
  for(let guard=0;guard<25;guard++){
   if(pos+(soc-o.arrive)*kmPerPct>=o.total)return {stops,ok:true,arrival:soc-(o.total-pos)/kmPerPct,kmPerPct};
   const maxReach=pos+(soc-o.reserve)*kmPerPct;
   const opts=o.cands.filter(c=>c.along>pos+3&&c.along<=maxReach&&c.along<o.total-5&&ccs2DC(c.s)&&(c.s.kw>=50||c.s.kw===0)&&c.s.ok!==false);
   if(!opts.length)return {stops,ok:false,stuckAt:pos,maxReach,kmPerPct};
-  const lateFrom=pos+(maxReach-pos)*.6,late=opts.filter(c=>c.along>=lateFrom);
-  const eff=c=>Math.min(siteKw(c.s)||50,o.carDc);
-  const pick=late.length?late.sort((a,b)=>eff(b)-eff(a)||a.off-b.off||b.along-a.along)[0]:opts.sort((a,b)=>b.along-a.along)[0];
-  const arr=soc-(pick.along-pos)/kmPerPct;
-  const need=o.arrive+(o.total-pick.along)/kmPerPct+3;
-  const target=Math.max(arr,Math.min(o.chargeTo,Math.ceil(need)));
-  const kwh=(target-arr)/100*o.cap,p=eff(pick);
-  stops.push({...pick,arr,target,kwh,mins:kwh/(p*.75)*60});
-  if(target<=arr+1)return {stops,ok:false,stuckAt:pick.along,maxReach,kmPerPct};
-  pos=pick.along;soc=target;
+  const after=w=>opts.filter(c=>c.along>=pos+(maxReach-pos)*w),late=after(.6);
+  let st=visit(late.length?late.sort((a,b)=>eff(b)-eff(a)||a.off-b.off||b.along-a.along)[0]:opts.sort((a,b)=>b.along-a.along)[0]);
+  if(slack!=null){const max=st.mins+st.extra+slack;
+   const known=after(win).filter(c=>c.s.kw).map(visit).filter(x=>x.target>x.arr+1&&x.mins+x.extra<=max).map(price).filter(x=>x.q.hi!=null);
+   if(known.length)st=known.sort((a,b)=>a.q.hi/a.kwh-b.q.hi/b.kwh||a.mins+a.extra-b.mins-b.extra)[0]}
+  if(!st.q)price(st);
+  stops.push(st);
+  if(st.target<=st.arr+1)return {stops,ok:false,stuckAt:st.along,maxReach,kmPerPct};
+  if(st.q.freeKwh&&st.q.jolt)joltDays.add(dayKey(st.at));
+  pos=st.along;soc=st.target;spent+=st.mins;
  }
  return {stops,ok:false,stuckAt:pos,kmPerPct};
 }
+// Cheaper stops are used only when the whole trip still works, needs no more stops and takes at most MAX_EXTRA more minutes,
+// with each of those minutes saving 20c or more.
+const MAX_EXTRA=15,MIN_WORTH=.2;
+const planMins=p=>p.stops.reduce((t,x)=>t+x.mins+x.extra,0),planCost=(p,k='hi')=>p.stops.reduce((t,x)=>t+(x.q[k]??0),0),unpriced=p=>p.stops.filter(x=>x.q.hi==null).length;
+function choosePlan(o){
+ let fast=planStops(o);if(fast.ok&&(o.by==='fast'||!fast.stops.length))return {plan:fast,fast};
+ const others=[.6,.4,.2].flatMap(w=>[2,5,10,20].map(sl=>planStops(o,w,sl))).filter(p=>p.ok);
+ if(!fast.ok){if(!others.length)return {plan:fast,fast};fast=others.sort((a,b)=>planMins(a)-planMins(b))[0]}
+ if(o.by==='fast')return {plan:fast,fast};
+ const near=[fast,...others.filter(p=>p.stops.length<=fast.stops.length&&planMins(p)<=planMins(fast)+MAX_EXTRA)],full=near.filter(p=>!unpriced(p));
+ // Totals with gaps can't be compared, so without a fully priced plan the one with the fewest gaps wins.
+ const score=p=>planCost(p)+MIN_WORTH*planMins(p);
+ return {fast,plan:full.length?full.reduce((a,b)=>score(b)<score(a)-1e-6?b:a):near.reduce((a,b)=>(unpriced(b)-unpriced(a)||planMins(b)-planMins(a))<0?b:a)};
+}
+const span$=(lo,hi)=>hi-lo<.005?dollars(hi):`${dollars(lo)} to ${dollars(hi)}`;
+function stopCost(x){
+ const q=x.q;if(q.hi==null)return `<div class="scost none"><b>Price not known</b> <span class="small">${esc(q.why)}</span></div>`;
+ if(q.free)return '<div class="scost"><b>Free</b></div>';
+ const r=q.rate,when=r&&(r.now||r.timed)?r.now?`, price at about ${fmtTime(localMinutes(x.s,x.at))}`:', depending on the time of day':'';
+ return `<div class="scost"><b>${span$(q.lo,q.hi)}</b> <span class="small">${q.freeKwh?`${+q.freeKwh.toFixed(1)} kWh free, then `:''}${r.hi-r.lo<1e-6?cents(r.hi):`${cents(r.lo)} to ${cents(r.hi)}`} per kWh${q.disc||ownDisc(q.mine||{})?' after discount':''}${q.perMin?` + ${cents(q.perMin)} a minute`:''}${q.fee?` + ${dollars(q.fee)} fee`:''}${when}</span></div>`}
+function costSummary({plan,fast}){
+ const gaps=plan.stops.map((x,i)=>x.q.hi==null?i+1:0).filter(Boolean),names=gaps.map(n=>'stop '+n).join(gaps.length===2?' and ':', ');
+ if(gaps.length)return `<div class="result gap"><b>The total is incomplete.</b> No price is known for ${names}. Add one below if you have it.</div>`;
+ if(!plan.ok||plan===fast)return '';
+ const add=Math.round(planMins(plan)-planMins(fast)),time=add>0?`adds about ${add} min`:'takes no longer';
+ return `<div class="result">${unpriced(fast)?`The fastest stops have no known price, so these were chosen instead. This ${time}.`:`About ${dollars(planCost(fast)-planCost(plan))} cheaper than the fastest stops, and ${time}.`}</div>`}
 function stopIcon(n){return L.divIcon({className:'',html:`<div style="background:#c084fc;color:#0d1326;font-weight:800;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center">${n}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}
 function drawTrip(route,a,b,stops,cands){
  if(!window.L)return;$('tripMapWrap').classList.remove('hidden');
@@ -1792,7 +1904,7 @@ function drawTrip(route,a,b,stops,cands){
  stops.forEach((st,i)=>L.marker([st.s.lat,st.s.lon],{icon:stopIcon(i+1)}).bindPopup(()=>popupHtml(st.s)).addTo(tripLayer));
  tripMap.fitBounds(line.getBounds(),{padding:[20,20]});
 }
-function tripInputs(){const k=$('tripVehicle').value,v=getV(k);return {k,v,cap:Number(v.battery),cons:Number(v.use),carDc:Number(v.dc)||50,start:num('tripSoc'),arrive:num('arrivalSoc'),reserve:num('reserveSoc'),chargeTo:num('chargeTo'),buffer:num('buffer')||0}}
+function tripInputs(){const k=$('tripVehicle').value,v=getV(k);return {k,v,cap:Number(v.battery),cons:Number(v.use),carDc:Number(v.dc)||50,start:num('tripSoc'),arrive:num('arrivalSoc'),reserve:num('reserveSoc'),chargeTo:num('chargeTo'),buffer:num('buffer')||0,by:$('tripBy').value}}
 async function planTrip(){
  const out=$('tripOutput'),st=$('tripStatus');out.classList.add('hidden');
  const I=tripInputs();
@@ -1806,6 +1918,13 @@ async function planTrip(){
   catch(e){st.textContent=e.message+(num('tripKm')?'. Using the distance you entered instead.':'. You can also type the distance manually.');$('planTrip').disabled=false;if(!num('tripKm'))return}
   $('planTrip').disabled=false;
  }
+ showTrip({I,from,to,route,a,b,leave:$('tripLeave').value?new Date($('tripLeave').value):new Date()});
+}
+// Works from a route already found, so a new price or choice updates the plan without looking the places up again.
+let tripCtx=null;
+function refreshTrip(){if(tripCtx?.route&&!$('tripOutput').classList.contains('hidden'))showTrip(tripCtx)}
+function showTrip(ctx){
+ const {I,from,to,route,a,b,leave}=ctx,out=$('tripOutput'),st=$('tripStatus');tripCtx=ctx;
  const total=route?route.km:num('tripKm');
  if(!total){st.textContent='Enter a start and destination, or a trip distance.';return}
  const needKwh=total*I.cons*(1+I.buffer/100)/100,usable=I.cap*(I.start-I.arrive)/100,arrNoCharge=I.start-needKwh/I.cap*100;
@@ -1818,13 +1937,15 @@ async function planTrip(){
   const samples=sampleRoute(route.coords);
   cands=stationsAlong(samples,Number($('detour').value));
   const scale=route.km/samples.total;cands.forEach(c=>c.along*=scale);
-  const plan=planStops({...I,total,cands});stops=plan.stops;
+  const chosen=choosePlan({...I,total,cands,drive:route.min,leave}),plan=chosen.plan;stops=plan.stops;
+  const gaps=unpriced(plan),known=stops.length-gaps;
   const chargeMins=stops.reduce((t,x)=>t+x.mins,0);
-  html+=`<div class="metrics"><div class="metric"><span>Charging stops</span><strong>${stops.length}</strong></div><div class="metric"><span>Est. charging time</span><strong>${fmtMin(chargeMins)}</strong></div><div class="metric"><span>Est. total time</span><strong>${fmtMin(route.min+chargeMins)}</strong></div>${plan.ok?`<div class="metric"><span>Est. arrival battery</span><strong>${Math.round(plan.arrival)}%</strong></div>`:''}</div>`;
-  html+=stops.map((x,i)=>`<div class="stop"><b>Stop ${i+1}: ${esc(x.s.t)}</b><div class="small">${esc(x.s.op||'Operator not supplied')} · ${esc([x.s.town,x.s.st].filter(Boolean).join(', '))}</div><div>After ${Math.round(x.along)} km${x.off>=.5?` (${fmtKm(x.off)} off route)`:''} · arrive ~${Math.round(x.arr)}% → charge to ${Math.round(x.target)}% · ~${x.kwh.toFixed(0)} kWh · ~${fmtMin(x.mins)} at ${Math.min(siteKw(x.s)||50,I.carDc)} kW${x.s.kw?'':' (power not recorded, 50 kW assumed)'}</div><div class="small">${esc(plugsText(x.s))} · ${priceLabel(x.s)}${x.s.cost?': '+esc(x.s.cost):''} · ${esc(statusLabel(x.s))}</div>${actions(x.s)}</div>`).join('');
+  html+=`<div class="metrics"><div class="metric"><span>Charging stops</span><strong>${stops.length}</strong></div><div class="metric"><span>Est. charging time</span><strong>${fmtMin(chargeMins)}</strong></div><div class="metric"><span>Est. total time</span><strong>${fmtMin(route.min+chargeMins)}</strong></div>${stops.length?`<div class="metric"><span>Charging cost${gaps||!plan.ok?', incomplete':''}</span><strong>${known?(gaps||!plan.ok?'At least ':'')+(gaps||!plan.ok?dollars(planCost(plan,'lo')):span$(planCost(plan,'lo'),planCost(plan))):'Unknown'}</strong></div>`:''}${plan.ok?`<div class="metric"><span>Est. arrival battery</span><strong>${Math.round(plan.arrival)}%</strong></div>`:''}</div>`;
+  if(stops.length)html+=costSummary(chosen);
+  html+=stops.map((x,i)=>`<div class="stop"><b>Stop ${i+1}: ${esc(x.s.t)}</b><div class="small">${esc(x.s.op||'Operator not supplied')} · ${esc([x.s.town,x.s.st].filter(Boolean).join(', '))}</div><div>After ${Math.round(x.along)} km${x.off>=.5?` (${fmtKm(x.off)} off route)`:''} · arrive ~${Math.round(x.arr)}% → charge to ${Math.round(x.target)}% · ~${x.kwh.toFixed(0)} kWh · ~${fmtMin(x.mins)} at ${Math.min(siteKw(x.s)||50,I.carDc)} kW${x.s.kw?'':' (power not recorded, 50 kW assumed)'}</div>${stopCost(x)}<div class="small">${esc(plugsText(x.s))} · ${priceLabel(x.s)}${x.s.cost?': '+esc(x.s.cost):''} · ${esc(statusLabel(x.s))}</div>${actions(x.s,priceBtn(x.s)+logBtn(x.s))}</div>`).join('');
   if(!plan.ok)html+=`<div class="result" style="border:1px solid var(--red)"><b>No known CCS2 fast charger (50 kW+) within range after ${Math.round(plan.stuckAt)} km.</b><br><span class="small">Try a higher starting or charge-to %, a larger detour, or check Charge@Large / PlugShare for sites missing from this app. Slower AC chargers near the route are shown on the map.</span></div>`;
   const dcNear=cands.filter(c=>ccs2DC(c.s)&&(c.s.kw>=50||c.s.kw===0)).length;
-  html+=`<p class="small">${dcNear} CCS2 fast-charging sites found within ${$('detour').value} km of the route. Charging times assume ~75% of the lower of the charger and car peak power, so treat them as rough.</p>`;
+  html+=`<p class="small">${dcNear} CCS2 fast-charging sites found within ${$('detour').value} km of the route. Charging times assume ~75% of the lower of the charger and car peak power, so treat them as rough. Costs cover charging on the way only, not the charge you leave with.</p>`;
  }
  const wp=stops.slice(0,9).map(x=>`${x.s.lat},${x.s.lon}`).join('|');
  html+=`<p class="row"><button class="primary" id="openRoute">Open in Google Maps${stops.length?' with stops':''} ↗</button></p><p class="note">Estimate only. Speed, weather, terrain, towing and battery health change consumption. Check each charger in the operator's app before relying on it.</p>`;
@@ -1835,6 +1956,8 @@ async function planTrip(){
  lastTrip={from,to};localStorage.setItem('evcf-trip',JSON.stringify({from,to,v:$('tripVehicle').value}));
 }
 $('planTrip').onclick=planTrip;
+$('tripLeave').onchange=()=>{if(tripCtx){tripCtx.leave=$('tripLeave').value?new Date($('tripLeave').value):new Date();refreshTrip()}};
+$('tripBy').onchange=()=>{if(tripCtx){tripCtx.I.by=$('tripBy').value;refreshTrip()}};
 ['tripFrom','tripTo'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')planTrip()}));
 $('tripFrom').addEventListener('input',()=>$('tripKm').value='');$('tripTo').addEventListener('input',()=>$('tripKm').value='');
 $('swapTrip').onclick=()=>{const f=$('tripFrom').value;$('tripFrom').value=$('tripTo').value;$('tripTo').value=f};
@@ -1862,9 +1985,9 @@ $('theme').onchange=()=>{prefs.theme=$('theme').value;prefs.darkTiles=prefs.them
 $('useOsm').checked=prefs.osm;
 $('useOsm').onchange=()=>{prefs.osm=$('useOsm').checked;savePrefs();if(prefs.osm&&!useOsmData().raw.length)load();else rebuild()};
 $('clearCache').onclick=async()=>{await idb.del('stations');await idb.del('osm');ocmRaw=[];osmRaw=[];ocmTime=osmTime=0;rebuild();toast('Downloaded station data cleared. The built-in list stays.')};
-$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles,mine,session,prices,notes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles,mine,session,prices,notes,log},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}for(const x of Array.isArray(j.mine)?j.mine:[]){const m=cleanMine(x);if(m){mine=mine.filter(y=>y.id!==m.id);mine.push(m)}}saveMine();if(j.session){session=cleanSession(j.session);saveSession();showSession()}if(j.prices)mergePrices(Object.values(j.prices));if(j.notes)mergeNotes(Object.values(j.notes));rebuild();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
+$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}for(const x of Array.isArray(j.mine)?j.mine:[]){const m=cleanMine(x);if(m){mine=mine.filter(y=>y.id!==m.id);mine.push(m)}}saveMine();if(j.session){session=cleanSession(j.session);saveSession();showSession()}if(j.prices)mergePrices(Object.values(j.prices));if(j.notes)mergeNotes(Object.values(j.notes));if(j.log)mergeLog(Object.values(j.log));rebuild();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
 
 /* ---------- start-up ---------- */
 initMap();renderVehicles();syncCost();
