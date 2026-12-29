@@ -1,17 +1,15 @@
 // EV Charge Finder Australia - service worker (V5)
 // Bump VERSION on every release so installed apps pick up the new files.
-const VERSION = 'ev-charge-finder-v5.2.0';
+const VERSION = 'ev-charge-finder-v5.2.1';
 const SHELL = [
   './',
   './index.html',
   './stations-au.js',
   './manifest.webmanifest',
-  './vendor/leaflet/leaflet.js',
-  './vendor/leaflet/leaflet.css',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icon-192.png',
+  './icon-512.png',
+  './maskable-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', e => {
