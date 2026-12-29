@@ -2,11 +2,10 @@
 
 A charger map, trip planner and cost calculator for Australian EV drivers. It is a plain website with no build step.
 
-- `index.html`: the app
+- `index.html`: the app, with the Leaflet 1.9.4 map library built in
 - `stations-au.js`: the built-in station list
 - `sw.js`: offline use and updates
-- `manifest.webmanifest`, `icons/`: home-screen install
-- `vendor/leaflet/`: the Leaflet 1.9.4 map library
+- `manifest.webmanifest`, `*.png`: home-screen install
 - `netlify.toml`: Netlify settings
 - `extra_stations.json`: chargers added by hand
 - `build_stations.py`, `update_stations.py`, `.github/workflows/update-stations.yml`: the weekly rebuild of the station list
