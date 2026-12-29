@@ -734,7 +734,7 @@ a{color:var(--green)}
 .quote{margin:7px 0;padding:7px 10px;border:1px solid var(--green);border-radius:10px;background:var(--panel2)}.quote.none{border-color:var(--line)}
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.station .qtop button,.leaflet-popup-content .qtop button{margin:0;white-space:nowrap}
 .station p{margin:3px 0}.station .pills{margin:6px 0}.station .cost{margin:7px 0;padding:6px}.station .cost>.small,.station .cost>details{padding-left:4px}
-.qmain{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.qmain b{font-size:24px;color:var(--green)}.qmain .qno{font-size:17px;color:var(--ink)}.qopt+.qopt{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.qopt+.qopt .qmain b{font-size:18px}
+.qmain{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.qmain b{font-size:24px;color:var(--green)}.qmain .qno{font-size:17px;color:var(--ink)}.qopt+.qopt{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.qopt+.qopt .qmain b{font-size:18px}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
 .slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.slim u{color:var(--green);white-space:nowrap}
@@ -1263,16 +1263,13 @@ const cents=p=>`${+(p*100).toFixed(1)}c`,dollars=x=>`$${x.toFixed(2)}`;
 function quoteHtml(s,best){
  const Q=quotes(s);if(!Q.length)return '';
  const btn=`<button data-price="${esc(s.id)}">${priceFor.has(String(s.id))?'Edit my price':'＋ Add a price'}</button>`;
+ const both=s.plugs.has('ccs2')&&s.plugs.has('type2');
  const line=(o,i)=>{
-  const time=o.mins!=null?`about ${fmtMin(o.mins)}`:'time unknown',plug=o.kind?`${o.kind}${o.kw?` ${o.kw} kW${s.cap&&o.kind==='DC'?' max for your car':''}`:''}`:'';
+  // Only a site with both plugs needs to say which one a total is for.
+  const tag=both&&o.kind,time=(tag?o.kind+' ':'')+(o.mins!=null?`${tag?'~':'about '}${fmtMin(o.mins)}`:'time unknown');
   if(o.hi==null)return `<div class="qmain"><b class="qno">${o.nofit?'Doesn’t fit':'No total'}</b>${o.nofit?'':`<span>${time}</span>`}</div><div class="small">${esc(o.why)}</div>`;
-  const tot=o.free?'Free':o.hi-o.lo<.005?dollars(o.hi):`${dollars(o.lo)} to ${dollars(o.hi)}`,bits=[];
-  if(!o.free){
-   if(o.billed>0)bits.push(`${o.billed.toFixed(1)} kWh at ${o.rate.hi-o.rate.lo<1e-6?cents(o.rate.hi):`${cents(o.rate.lo)} to ${cents(o.rate.hi)}`}${o.rate.now?' now':''}`);
-   if(o.freeKwh)bits.push(`${+o.freeKwh.toFixed(1)} kWh free`);if(o.perMin)bits.push(`${cents(o.perMin)} a minute`);if(o.fee)bits.push(`${dollars(o.fee)} ${o.jolt?'Jolt ':''}fee`);if(o.disc)bits.push(`${+session.disc}% member discount`)}
-  if(o.mine&&ownDisc(o.mine))bits.push(ownDisc(o.mine));
-  if(o.mine)bits.push(`your price, saved ${new Date(o.mine.u).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}`);
-  return `<div class="qmain">${i===0&&best?'<span class="qbest">Cheapest</span>':''}<b>${tot}</b><span>${time}</span></div><div class="small">${esc([plug,...bits].filter(Boolean).join(' · '))}</div>`};
+  const tot=o.free?'Free':o.hi-o.lo<.005?dollars(o.hi):`${dollars(o.lo)} to ${dollars(o.hi)}`;
+  return `<div class="qmain">${i===0&&best?'<span class="qbest">Cheapest</span>':''}<b>${tot}</b><span>${time}</span></div>`};
  return `<div class="quote${Q[0].hi==null?' none':''}"><div class="qtop"><span class="small">${esc(vTitle(session.car))}, ${session.from}% to ${session.to}%</span>${btn}</div>${Q.map((o,i)=>`<div class="qopt">${line(o,i)}</div>`).join('')}</div>`;
 }
 /* ---------- charge settings ---------- */
