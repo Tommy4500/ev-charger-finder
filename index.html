@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8"><meta name="description" content="Australia-wide EV charging finder with map, route charging stops and cost planner.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<title>EV Charge Finder Australia</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1326;--panel:#151d38;--panel2:#1f2a52;--ink:#f3f5ff;--muted:#aab3d6;--line:#2f3c70;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;--pink:#f472b6;--teal:#2dd4bf;--orange:#fb923c;--accent:var(--blue);--onaccent:#0b1020}
+body.light{color-scheme:light;--bg:#f3f5fb;--panel:#ffffff;--panel2:#eef1fa;--ink:#141a2e;--muted:#4d5675;--line:#d5dbef;--green:#16a34a;--amber:#b45309;--red:#dc2626;--blue:#2563eb;--purple:#7c3aed;--pink:#db2777;--teal:#0d9488;--orange:#ea580c;--onaccent:#fff}
+body.light .pill{background:color-mix(in srgb,currentColor 12%,transparent)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:1000;background:linear-gradient(100deg,#1d4ed8,#7c3aed 55%,#db2777);color:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) max(14px,calc((100vw - 1160px)/2)) 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:19px;margin:0}header small{color:#e6e9ff}header #near{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff}.wrap{max-width:1160px;margin:auto;padding:12px 14px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button,.btn,button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);padding:10px 12px;background:var(--panel2);color:var(--ink);white-space:nowrap;text-decoration:none;display:inline-block}
+button:disabled{opacity:.55;cursor:progress}
+.primary{background:var(--accent)!important;color:var(--onaccent)!important;border-color:var(--accent)!important;font-weight:700}
+nav button{border-color:color-mix(in srgb,var(--c) 45%,var(--line));color:var(--ink)}nav button[aria-selected="true"]{background:var(--c)!important;color:var(--onaccent)!important;border-color:var(--c)!important;font-weight:700}
+[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=free]{--c:var(--amber)}[data-tab=live]{--c:var(--pink)}[data-tab=cost]{--c:var(--teal)}[data-tab=vehicles]{--c:var(--orange)}
+#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#free{--accent:var(--amber)}#live{--accent:var(--pink)}#cost{--accent:var(--teal)}#vehicles{--accent:var(--orange)}
+.panel>.card,.panel>.filters{border-top:3px solid var(--accent)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.panel{display:none}.panel.active{display:block}
+.toolbar,.filters,.grid,.row{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end}.toolbar{margin:2px 0 10px}
+input,select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;font-size:16px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0}
+.toolbar input{flex:1 1 220px}.filters,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.filters label{font-size:12px;color:var(--muted)}.filters select{display:block;margin-top:5px;min-width:130px}
+.check{display:flex!important;align-items:center;gap:7px;font-size:13px!important;color:var(--ink)!important;padding:6px 0}
+.map{width:100%;height:52vh;min-height:340px;border:1px solid var(--line);border-radius:15px;background:var(--panel);z-index:0}
+.dark-tiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.leaflet-popup-content{margin:12px;font-size:13px;min-width:200px}.leaflet-popup-content h3{margin:0 0 4px;font-size:15px}
+.leaflet-popup-content button{padding:6px 8px;font-size:12px;margin:6px 4px 0 0}.leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--muted)!important}.leaflet-control-attribution a{color:var(--green)!important}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:7px 2px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#results,.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
+.station{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--sc,var(--blue));border-radius:13px;padding:13px}.station h3{font-size:16px;margin:0 0 5px}
+.station p,.muted{font-size:13px;color:var(--muted);margin:5px 0}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pill{background:color-mix(in srgb,currentColor 16%,transparent);color:var(--blue);font-size:11px;border-radius:20px;padding:4px 8px;font-weight:600}.pill.kw{color:var(--purple)}.pill.dist{color:var(--teal)}.pill.ok{color:var(--green)}.pill.warn{color:var(--amber)}.pill.bad{color:var(--red)}.pill.free{color:var(--amber)}.pill.src{color:var(--pink)}
+.station button,.station a.btn{padding:7px 9px;margin:5px 5px 0 0;font-size:13px}
+.note{font-size:12px;color:var(--amber);line-height:1.5}.status{font-size:13px;color:var(--muted);padding:8px 1px}
+.card h2{font-size:17px;margin:0 0 8px}.card h3{font-size:15px;margin:0 0 7px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}.field label{font-size:12px;color:var(--muted)}
+.metrics{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.metric{background:var(--panel2);border-radius:12px;padding:11px;min-width:120px;flex:1}.metric strong{display:block;font-size:20px;color:var(--mc,var(--green))}.metric{border-top:3px solid var(--mc,var(--green))}.metric:nth-child(6n+1){--mc:var(--blue)}.metric:nth-child(6n+2){--mc:var(--purple)}.metric:nth-child(6n+3){--mc:var(--teal)}.metric:nth-child(6n+4){--mc:var(--pink)}.metric:nth-child(6n+5){--mc:var(--amber)}.metric:nth-child(6n+6){--mc:var(--orange)}.metric span{font-size:12px;color:var(--muted)}
+.result{padding:12px;border-radius:12px;background:var(--panel2);margin-top:10px;line-height:1.55}
+.stop{border-left:5px solid var(--purple);padding:10px 12px;background:var(--panel2);border-radius:10px;margin:8px 0}.stop b{color:var(--purple)}
+small,.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+footer{padding:18px 2px;color:var(--muted);font-size:12px;line-height:1.5}
+a{color:var(--green)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--panel2);color:var(--ink);border:1px solid var(--blue);padding:10px 14px;border-radius:12px;z-index:2000;max-width:92vw;box-shadow:0 6px 24px #0008}
+#updateBar{position:fixed;left:0;right:0;bottom:0;z-index:2001;background:linear-gradient(90deg,#1d4ed8,#7c3aed);color:#fff;padding:10px 14px;display:flex;justify-content:center;gap:12px;align-items:center;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.more{grid-column:1/-1;justify-self:center}
+.vcard{border-top:3px solid var(--orange)}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.chip{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:13px;flex:1 1 40%}.chip b{display:block;font-size:17px}
+.chip:nth-child(1) b{color:var(--green)}.chip:nth-child(2) b{color:var(--purple)}.chip:nth-child(3) b{color:var(--blue)}.chip:nth-child(4) b{color:var(--orange)}.chip:nth-child(5) b{color:var(--pink)}
+@media(min-width:800px){.map{height:60vh}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+@media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
+</style>
+</head>
+<body>
+<header><div><h1>⚡ EV Charge Finder</h1><small>Australia · charging, costs &amp; trip planning</small></div><button id="near" aria-label="Find chargers near me">◎ Near me</button></header>
+<main class="wrap">
+<nav role="tablist" aria-label="Sections">
+<button role="tab" aria-selected="true" aria-controls="find" id="tab-find" data-tab="find">Find chargers</button>
+<button role="tab" aria-selected="false" aria-controls="trip" id="tab-trip" data-tab="trip" tabindex="-1">Trip planner</button>
+<button role="tab" aria-selected="false" aria-controls="free" id="tab-free" data-tab="free" tabindex="-1">Free charging</button>
+<button role="tab" aria-selected="false" aria-controls="live" id="tab-live" data-tab="live" tabindex="-1">Live status</button>
+<button role="tab" aria-selected="false" aria-controls="cost" id="tab-cost" data-tab="cost" tabindex="-1">Cost calculator</button>
+<button role="tab" aria-selected="false" aria-controls="vehicles" id="tab-vehicles" data-tab="vehicles" tabindex="-1">My vehicles</button>
+</nav>
+
+<!-- FIND -->
+<section id="find" class="panel active" role="tabpanel" aria-labelledby="tab-find">
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search suburb, postcode, station or operator…" aria-label="Search stations">
+<button class="primary" id="refresh">Refresh stations</button>
+<button id="favfilter" aria-pressed="false">★ Favourites</button>
+</div>
+<div class="filters">
+<label>Speed<select id="speed"><option value="all">All speeds</option><option value="ac">AC / destination</option><option value="dc">DC 50+ kW</option><option value="rapid">Rapid 150+ kW</option><option value="ultra">Ultra 250+ kW</option><option value="unknown">Speed not recorded</option></select></label>
+<label>Plug<select id="plug"><option value="all">Any plug</option><option value="mine">Fits my cars (CCS2 / Type 2)</option><option value="ccs2">CCS2 (DC)</option><option value="type2">Type 2 (AC)</option><option value="chademo">CHAdeMO</option></select></label>
+<label>Price<select id="price"><option value="all">Any price</option><option value="free">Free only</option><option value="priced">Price listed</option></select></label>
+<label>Operator<select id="operator"><option value="all">All networks</option></select></label>
+<label>Radius<select id="radius"><option value="all">Australia-wide data</option><option value="10">Within 10 km of me</option><option value="25">Within 25 km of me</option><option value="50">Within 50 km of me</option><option value="100">Within 100 km of me</option></select></label>
+<label>Sort<select id="sort"><option value="dist">Nearest first</option><option value="power">Fastest first</option><option value="name">Name A–Z</option><option value="verified">Recently verified</option></select></label>
+<div style="display:flex;flex-direction:column;gap:0">
+<label class="check"><input type="checkbox" id="hideDown" checked> Hide reported not-operational</label>
+<label class="check"><input type="checkbox" id="inView"> List only what's in map view</label>
+</div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite">Loading Australian chargers…</div>
+<div id="map" class="map" role="region" aria-label="Map of charging stations"></div>
+<div class="legend" aria-hidden="true"><span><i class="dot" style="background:var(--purple)"></i>150+ kW</span><span><i class="dot" style="background:var(--green)"></i>50–149 kW DC</span><span><i class="dot" style="background:var(--teal)"></i>DC under 50 kW</span><span><i class="dot" style="background:var(--blue)"></i>AC</span><span><i class="dot" style="background:#94a3b8"></i>Power unknown</span><span><i class="dot" style="background:transparent;border:2px solid var(--amber)"></i>Free listed</span><span><i class="dot" style="background:var(--red)"></i>Reported not operational</span></div>
+<h2 style="font-size:17px;margin:16px 0 4px">Station results</h2>
+<div id="results"></div>
+</section>
+
+<!-- TRIP -->
+<section id="trip" class="panel" role="tabpanel" aria-labelledby="tab-trip">
+<div class="card"><h2>Trip charging planner</h2>
+<p class="muted">Enter a start and destination to get the driving route, energy estimate and suggested fast-charging stops from the loaded station data. Suggested stops are estimates: they are not reservations and do not include live availability.</p>
+<div class="grid">
+<div class="field" style="flex:2 1 220px"><label for="tripFrom">Starting location</label><div class="row" style="flex-wrap:nowrap"><input id="tripFrom" placeholder="e.g. Adelaide, SA" style="flex:1"><button id="tripHere" title="Use my location" aria-label="Use my current location as start">◎</button></div></div>
+<div class="field" style="flex:2 1 220px"><label for="tripTo">Destination</label><input id="tripTo" placeholder="e.g. Mount Gambier, SA"></div>
+</div>
+<div class="grid" style="margin-top:9px">
+<div class="field"><label for="tripVehicle">Vehicle</label><select id="tripVehicle"><option value="zeekr">Zeekr 7X Performance</option><option value="geely">Geely EX2</option></select></div>
+<div class="field"><label for="tripSoc">Starting battery (%)</label><input id="tripSoc" type="number" inputmode="numeric" min="1" max="100" value="90"></div>
+<div class="field"><label for="arrivalSoc">Arrive with at least (%)</label><input id="arrivalSoc" type="number" inputmode="numeric" min="0" max="100" value="15"></div>
+<div class="field"><label for="reserveSoc">Never drop below (%) between stops</label><input id="reserveSoc" type="number" inputmode="numeric" min="0" max="60" value="10"></div>
+<div class="field"><label for="chargeTo">Charge to at stops (%)</label><input id="chargeTo" type="number" inputmode="numeric" min="30" max="100" value="80"></div>
+<div class="field"><label for="buffer">Conditions buffer (%)</label><input id="buffer" type="number" inputmode="numeric" min="0" max="60" value="10"></div>
+<div class="field"><label for="detour">Max charger detour (km)</label><select id="detour"><option>2</option><option selected>5</option><option>10</option><option>20</option></select></div>
+<div class="field"><label for="tripKm">Trip distance (km)</label><input id="tripKm" type="number" inputmode="decimal" min="1" placeholder="Auto from route"></div>
+</div>
+<div class="row" style="margin-top:12px"><button class="primary" id="planTrip">Plan trip</button><button id="swapTrip" aria-label="Swap start and destination">⇅ Swap</button></div>
+<div id="tripStatus" class="status" role="status" aria-live="polite"></div>
+<div id="tripMapWrap" class="hidden"><div id="tripMap" class="map" role="region" aria-label="Route map"></div></div>
+<div id="tripOutput" class="hidden"></div>
+</div>
+</section>
+
+<!-- FREE -->
+<section id="free" class="panel" role="tabpanel" aria-labelledby="tab-free">
+<div class="card"><h2>Free charging finder</h2><p class="muted">Shows stations whose record explicitly says charging is free (for example “Free” or “$0.00”). Missing prices are never assumed to be free, and records that mention free but also list a price are shown as “check conditions”.</p>
+<div class="row"><button class="primary" id="freeNear">Free stations near me</button><button id="freeLoad">Show all free on the map</button></div>
+<div id="freeResults" class="status" role="status" aria-live="polite"></div><div id="freeList" class="list"></div></div>
+</section>
+
+<!-- LIVE -->
+<section id="live" class="panel" role="tabpanel" aria-labelledby="tab-live">
+<div class="card"><h2>Live charger availability</h2>
+<p class="muted">A national live-status source is available through the Electric Vehicle Council's Charge@Large service. Its public website describes live connector-level status from participating charging networks, but does not publish a general developer API for this app to call directly.</p>
+<div class="row">
+<a class="btn primary" href="https://chargeatlarge.app/" target="_blank" rel="noopener">Open Charge@Large ↗</a>
+<a class="btn" href="https://electricvehiclecouncil.com.au/chargelarge/" target="_blank" rel="noopener">How its live data works ↗</a>
+</div>
+<div class="result"><b>Participating network coverage</b><br><span class="small">The EVC lists ChargeN’Go, Exploren, Charge Hub, Sonic Charge, Wevolt, AGL EV Charging, ChargeBoss, Noodoe, EVX and Everty as onboarded at various launch/update points. Coverage can change; not every Australian charger is included.</span></div>
+<div class="result"><b>Other network-specific live status</b><br><span class="small">Chargefox provides live Available / In use / Out of order status in its own app. Use the operator's app as the final check before travelling.</span><p><a href="https://support.chargefox.com/hc/en-au/articles/15749970580751-Finding-Stations-and-Checking-Station-Availability-in-the-Chargefox-App" target="_blank" rel="noopener">Chargefox availability guidance ↗</a></p></div>
+<div class="result"><b>Exploren</b><br><span class="small">Exploren runs its own DC sites and also powers chargers for councils and businesses, so its sites are often listed under the host's name in open data. Exploren is part of Charge@Large, and also has its own charger map and app.</span><p><a href="https://exploren.com.au/find-a-charger/" target="_blank" rel="noopener">Exploren charger map ↗</a> · <a href="https://apps.apple.com/au/app/exploren/id1561000164" target="_blank" rel="noopener">iPhone app ↗</a> · <a href="https://play.google.com/store/apps/details?id=au.com.exploren.cp.app" target="_blank" rel="noopener">Android app ↗</a></p></div>
+<p class="note">This app does not scrape private app endpoints or claim live status without an authorised feed. A future direct integration requires the relevant provider to grant developer/API access.</p>
+</div>
+</section>
+
+<!-- COST -->
+<section id="cost" class="panel" role="tabpanel" aria-labelledby="tab-cost">
+<div class="card"><h2>Charging cost calculator</h2><p class="muted">Pick a vehicle and battery range to work out the energy, or type the kWh yourself.</p>
+<div class="grid">
+<div class="field"><label for="costVehicle">Vehicle</label><select id="costVehicle"><option value="zeekr">Zeekr 7X Performance</option><option value="geely">Geely EX2</option><option value="custom">Custom (type kWh)</option></select></div>
+<div class="field"><label for="costFrom">From battery (%)</label><input id="costFrom" type="number" inputmode="numeric" min="0" max="100" value="20"></div>
+<div class="field"><label for="costTo">To battery (%)</label><input id="costTo" type="number" inputmode="numeric" min="0" max="100" value="80"></div>
+<div class="field"><label for="energy">Energy to add (kWh)</label><input id="energy" type="number" inputmode="decimal" min="0" step=".1" value="50"></div>
+<div class="field"><label for="cents">Price (cents/kWh)</label><input id="cents" type="number" inputmode="decimal" min="0" step=".1" value="50"></div>
+<div class="field"><label for="fee">Session fee ($)</label><input id="fee" type="number" inputmode="decimal" min="0" step=".01" value="0"></div>
+</div><button class="primary" id="calcCost" style="margin-top:12px">Calculate cost</button><div id="costOutput" class="result" role="status" aria-live="polite">Enter a price to calculate your session cost.</div>
+<div class="card" style="margin-top:14px"><h3>Quick price comparison</h3><div class="grid">
+<div class="field"><label for="priceA">Price A (c/kWh)</label><input id="priceA" type="number" inputmode="decimal" value="40"></div>
+<div class="field"><label for="priceB">Price B (c/kWh)</label><input id="priceB" type="number" inputmode="decimal" value="60"></div>
+<div class="field"><label for="compareKwh">Energy (kWh)</label><input id="compareKwh" type="number" inputmode="decimal" value="50"></div>
+</div><button id="compare" style="margin-top:10px">Compare prices</button><div id="compareOut" class="result hidden" role="status" aria-live="polite"></div></div>
+</div>
+</section>
+
+<!-- VEHICLES -->
+<section id="vehicles" class="panel" role="tabpanel" aria-labelledby="tab-vehicles">
+<div class="card"><h2>Your vehicle profiles</h2><p class="muted">Pre-filled with published Australian specifications so the planner works straight away. Consumption is derived from the official WLTP figure, which is usually optimistic on the highway; replace it with your own trip-computer average when you have one.</p>
+<div class="two" id="vehicleCards"></div><div id="vehicleSaved" class="status" role="status" aria-live="polite"></div></div>
+</section>
+
+<details class="card" id="settings"><summary style="cursor:pointer;font-weight:700">Settings &amp; data sources</summary>
+<p class="note">Station locations come from Open Charge Map, a community-maintained database. No open source has every charger, so the app combines Open Charge Map, OpenStreetMap (ODbL) and the lists that Chargefox, Ampol and bp publish, and shows a site found twice once. An API key is optional: it fetches Open Charge Map's newest records. Map tiles © OpenStreetMap contributors. Route planning uses the public OSRM demo router and OpenStreetMap Nominatim geocoder.</p>
+<div class="field"><label for="apiKey">Open Charge Map API key (optional, saved in this browser only)</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
+<button class="primary" id="saveKey" style="margin-top:8px">Save key &amp; load stations</button>
+<p><a href="https://openchargemap.org/profile" target="_blank" rel="noopener">Get a free API key ↗</a> · <a href="https://openchargemap.org/develop/api" target="_blank" rel="noopener">API documentation ↗</a> · <a href="https://map.openchargemap.io/" target="_blank" rel="noopener">Open Charge Map's own map ↗</a> · <a href="https://map.electricvehicle.life/" target="_blank" rel="noopener">Australian open-data charger map ↗</a></p>
+<div id="cacheInfo" class="status"></div>
+<div class="row"><label class="check"><input type="checkbox" id="useOsm"> Include chargers from OpenStreetMap (fills gaps such as Exploren sites)</label></div>
+<div class="row" style="align-items:center"><div class="field" style="max-width:240px"><label for="theme">Colour theme</label><select id="theme"><option value="dark">Colourful dark</option><option value="light">Light</option></select></div><label class="check"><input type="checkbox" id="darkTiles"> Dark map style</label></div>
+<div class="row"><button id="exportData">Back up favourites &amp; vehicles</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
+<p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use the Live status tab for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
+<p class="small">Version <span id="ver"></span></p>
+</details>
+<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
+</main>
+<div id="toast" class="hidden" role="alert"></div>
+<div id="updateBar" class="hidden">A new version is ready. <button id="updateNow" class="btn" style="background:#fff;color:#1d4ed8">Reload</button></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="stations-au.js"></script>
+<script>
+'use strict';
+const APP_VERSION='5.2.0';
+const $=id=>document.getElementById(id);
+const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs'};
+const PAGE=60;
+let stations=[],me=null,onlyFaves=false,shown=PAGE,dataTime=0;
+const favs=new Set(JSON.parse(localStorage.getItem(LS.favs)||'[]'));
+const prefs=Object.assign({darkTiles:true,osm:true,theme:'dark'},JSON.parse(localStorage.getItem(LS.prefs)||'{}'));
+$('ver').textContent=APP_VERSION;
+
+/* ---------- helpers ---------- */
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function km(a,b){const R=6371,r=Math.PI/180,d1=(b[0]-a[0])*r,d2=(b[1]-a[1])*r;const x=Math.sin(d1/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function fmtKm(d){return d<1?`${Math.round(d*1000)} m`:d<10?`${d.toFixed(1)} km`:`${Math.round(d)} km`}
+function fmtMin(m){m=Math.round(m);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`}
+let toastT;function toast(msg,ms=4000){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+function savePrefs(){localStorage.setItem(LS.prefs,JSON.stringify(prefs))}
+function num(id){const v=parseFloat($(id).value);return Number.isFinite(v)?v:NaN}
+
+/* ---------- IndexedDB cache for station data ---------- */
+const idb={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('evcf',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ async del(k){const db=await this.open();return new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res})}};
+
+/* ---------- station model ---------- */
+function plugKind(t){t=(t||'').toLowerCase();if(/ccs|combo/.test(t))return /type ?1|j1772/.test(t)?'ccs1':'ccs2';if(/chademo/.test(t))return 'chademo';if(/tesla|nacs/.test(t))return 'tesla';if(/type ?2|mennekes|62196-2/.test(t))return 'type2';if(/type ?1|j1772/.test(t))return 'type1';return 'other'}
+function priceKind(cost){
+ if(!cost)return 'unknown';
+ const freeWord=/\bfree\b|no charge|no cost|complimentary|\bnil\b/i.test(cost);
+ const amounts=[...cost.matchAll(/\$\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:c|cents?)\b/gi)].map(m=>m[1]!=null?+m[1]:+m[2]/100);
+ const positive=amounts.some(x=>x>0);
+ if(freeWord&&!positive)return 'free';
+ if(!freeWord&&amounts.length&&!positive)return 'free';
+ if(freeWord&&positive)return 'cond';
+ return amounts.length?'paid':'listed';
+}
+// Keep only what the app needs (V4 kept the whole OCM record in memory).
+function slim(s){const a=s.AddressInfo||{};return{id:s.ID,t:a.Title||'Charging station',addr:a.AddressLine1||'',town:a.Town||'',st:a.StateOrProvince||'',pc:a.Postcode||'',lat:+a.Latitude,lon:+a.Longitude,acc:a.AccessComments||'',op:s.OperatorInfo?.Title||'',x:[s.OperatorInfo?.Title,s.OperatorInfo?.WebsiteURL,s.GeneralComments].filter(Boolean).join(' '),cost:(s.UsageCost||'').trim(),usage:s.UsageType?.Title||'',ok:s.StatusType?s.StatusType.IsOperational:null,status:s.StatusType?.Title||'',n:s.NumberOfPoints||null,ver:s.DateLastVerified||s.DateLastStatusUpdate||'',c:(s.Connections||[]).map(c=>({t:c.ConnectionType?.Title||c.ConnectionType?.FormalName||'',kw:+c.PowerKW||0,cur:c.CurrentTypeID||c.CurrentType?.ID||null,q:c.Quantity||1}))}}
+const STATES={'new south wales':'NSW',victoria:'VIC',queensland:'QLD','south australia':'SA','western australia':'WA',tasmania:'TAS','northern territory':'NT','australian capital territory':'ACT'};
+const STATE_NAME=Object.fromEntries(Object.entries(STATES).map(([n,a])=>[a,n]));
+function derive(s){
+ s.teslaOnly=s.teslaOnly||/tesla-only/i.test(s.op||'');
+ const st=(s.st||'').replace(/[^\x20-\x7e]/g,'').replace(/\s*\(.*\)/,'').trim();s.st=STATES[st.toLowerCase()]||(STATE_NAME[st.toUpperCase()]?st.toUpperCase():st);
+ s.op=normOp(s.op,s.t);
+ s.kw=Math.max(0,...s.c.map(c=>c.kw));
+ s.plugs=new Set(s.c.map(c=>plugKind(c.t)));
+ s.dc=s.c.some(c=>c.cur===30||(c.cur==null&&(/ccs|chademo|combo/i.test(c.t)||c.kw>=25)));
+ s.ac=s.c.some(c=>c.cur===10||c.cur===20||(c.cur==null&&plugKind(c.t)==='type2'&&c.kw<25));
+ s.price=priceKind(s.cost);
+ s.q=[s.t,s.town,s.addr,s.pc,s.st,STATE_NAME[s.st]||'',s.op,s.x||''].join(' ').toLowerCase();
+ s.verT=s.ver?Date.parse(s.ver)||0:0;
+ return s;
+}
+const OPS=[[/evie/i,'Evie Networks'],[/chargefox/i,'Chargefox'],[/tesla/i,'Tesla'],[/nrma/i,'NRMA'],[/\bRAA\b/,'RAA'],[/\bRACV\b/i,'RACV'],[/\bRACQ\b/i,'RACQ'],[/ampol|ampcharge/i,'Ampol AmpCharge'],[/\bbp\b|bp ?pulse/i,'bp pulse'],[/\bjolt\b/i,'JOLT'],[/\bevx\b/i,'EVX'],[/exploren/i,'Exploren'],[/everty/i,'Everty'],[/wevolt/i,'Wevolt'],[/chargen.?go/i,"ChargeN'Go"],[/shell ?recharge/i,'Shell Recharge'],[/\bpowerup\b/i,'PowerUp'],[/yurika|queensland electric super ?highway/i,'Yurika (QLD Electric Super Highway)']];
+const KNOWN=new Set(OPS.map(o=>o[1]));
+function normOp(op,title){op=(op||'').trim();if(/^\(?unknown/i.test(op)||/business owner at location/i.test(op))op='';for(const [re,name] of OPS)if(re.test(op))return name;if(!op)for(const [re,name] of OPS)if(re.test(title||''))return name;return op}
+const fitsMine=s=>!s.teslaOnly&&(s.plugs.has('ccs2')||s.plugs.has('type2'));
+const ccs2DC=s=>s.dc&&!s.teslaOnly&&s.plugs.has('ccs2');
+function speedOk(s,v){return v==='all'||(v==='unknown'&&!s.kw)||(v==='ac'&&s.ac)||(v==='dc'&&s.dc&&s.kw>=50)||(v==='rapid'&&s.kw>=150)||(v==='ultra'&&s.kw>=250)}
+function plugOk(s,v){return v==='all'||(v==='mine'&&fitsMine(s))||(v==='ccs2'&&s.plugs.has('ccs2'))||(v==='type2'&&s.plugs.has('type2'))||(v==='chademo'&&s.plugs.has('chademo'))}
+function colour(s){if(s.ok===false)return '#f87171';if(s.kw>=150)return '#c084fc';if(s.dc&&s.kw>=50)return '#4ade80';if(s.dc)return '#2dd4bf';if(s.kw>0||s.ac)return '#60a5fa';return '#94a3b8'}
+function priceLabel(s){return {free:'Free listed',cond:'Free mentioned – check conditions',paid:'Price listed',listed:'Pricing note listed',unknown:'Price not supplied'}[s.price]}
+function statusLabel(s){return s.ok===true?'Reported operational':s.ok===false?(s.status||'Reported not operational'):'Status not confirmed'}
+function verifiedLabel(s){if(!s.verT)return '';const days=Math.round((Date.now()-s.verT)/864e5);return days<1?'Verified today':days<60?`Verified ${days} days ago`:`Last verified ${new Date(s.verT).toLocaleDateString('en-AU',{month:'short',year:'numeric'})}`}
+function plugsText(s){const m={};s.c.forEach(c=>{const k=(c.t||'Unknown plug')+(c.kw?` ${c.kw} kW`:'');m[k]=(m[k]||0)+(c.q||1)});return Object.entries(m).map(([k,n])=>n>1?`${n}× ${k}`:k).join(', ')||'Plug type not supplied'}
+function gmaps(lat,lon){return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`}
+function detailsLink(s){return s.src==='net'?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`:s.src==='osm'?`https://www.openstreetmap.org/${s.osmType}/${s.osmId}`:`https://openchargemap.org/site/poi/details/${encodeURIComponent(s.id)}`}
+function srcPill(s){return (s.teslaOnly?'<span class="pill warn">Listed as Tesla cars only</span>':'')+(s.src==='osm'?'<span class="pill src">OpenStreetMap</span>':s.src==='net'?'<span class="pill src">Listed by network</span>':'')}
+function byId(id){return stations.find(s=>String(s.id)===String(id))}
+
+/* ---------- location ---------- */
+let locPromise=null;
+function getLocation(){
+ if(me)return Promise.resolve(me);
+ if(!navigator.geolocation)return Promise.reject(Error('Location is unavailable in this browser.'));
+ return locPromise||(locPromise=new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];locPromise=null;showMe();res(me)},e=>{locPromise=null;rej(Error(e.code===1?'Location permission was declined. Allow it in your browser settings.':'Could not get your location.'))},{enableHighAccuracy:true,timeout:15000,maximumAge:120000})));
+}
+
+/* ---------- map ---------- */
+let map,markerLayer,meMarker;const markerById=new Map();
+function tileLayer(){return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Stations <a href="https://openchargemap.org">Open Charge Map</a>'})}
+function initMap(){
+ if(!window.L){$('map').innerHTML='<p class="muted" style="padding:14px">The map library could not load. Reopen the app with an internet connection.</p>';return}
+ map=L.map('map',{preferCanvas:true,worldCopyJump:false}).setView([-28.5,134],4);
+ tileLayer().addTo(map);
+ markerLayer=L.layerGroup().addTo(map);
+ map.on('moveend',()=>{if($('inView').checked){shown=PAGE;renderList()}});
+}
+function showMe(){if(!map||!me)return;if(meMarker)meMarker.setLatLng(me);else meMarker=L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#2d8cff',fillOpacity:1}).addTo(map).bindTooltip('You are here')}
+function popupHtml(s){
+ const d=me?` · ${fmtKm(km(me,[s.lat,s.lon]))} away`:'';
+ return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${s.cost?`<div class="small">Cost: ${esc(s.cost)}</div>`:''}<div>${actions(s)}</div>`;
+}
+function actions(s,extra=''){return `<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a>${extra}`}
+function renderMap(list){
+ if(!map)return;markerLayer.clearLayers();markerById.clear();
+ for(const s of list){const m=L.circleMarker([s.lat,s.lon],{radius:s.kw>=50?7:5,weight:s.price==='free'?3:1,color:s.price==='free'?'#fbbf24':'#0d1326',fillColor:colour(s),fillOpacity:.9});m.bindPopup(()=>popupHtml(s),{maxWidth:280});m.addTo(markerLayer);markerById.set(String(s.id),m)}
+}
+function focusStation(id){
+ const s=byId(id);if(!s||!map)return;
+ selectTab('find');map.setView([s.lat,s.lon],Math.max(map.getZoom(),15));
+ const m=markerById.get(String(id));if(m)m.openPopup();else L.popup().setLatLng([s.lat,s.lon]).setContent(popupHtml(s)).openOn(map);
+ $('map').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ---------- filtering & list ---------- */
+let current=[],noSpeed=0;
+function filtered(){
+ const q=$('search').value.trim().toLowerCase(),sp=$('speed').value,pl=$('plug').value,pr=$('price').value,op=$('operator').value,rad=$('radius').value,hideDown=$('hideDown').checked;
+ const words=q.split(/\s+/).filter(Boolean);
+ const out=[];noSpeed=0;
+ for(const s of stations){
+  if(onlyFaves&&!favs.has(String(s.id)))continue;
+  if(hideDown&&s.ok===false)continue;
+  if(words.length&&!words.every(w=>s.q.includes(w)))continue;
+  if(pr==='free'&&s.price!=='free')continue;
+  if(pr==='priced'&&!(s.price==='paid'||s.price==='free'||s.price==='cond'))continue;
+  if(op!=='all'&&s.op!==op)continue;
+  s.d=me?km(me,[s.lat,s.lon]):null;
+  if(rad!=='all'&&me&&s.d>Number(rad))continue; // V4 hid everything when location was unknown
+  if(!speedOk(s,sp)){if(!s.kw&&sp!=='unknown'&&(!s.c.length||plugOk(s,pl)))noSpeed++;continue}
+  if(!plugOk(s,pl))continue;
+  out.push(s);
+ }
+ const sort=$('sort').value;
+ const cmp={dist:(a,b)=>me?a.d-b.d:a.t.localeCompare(b.t),power:(a,b)=>b.kw-a.kw||(me?a.d-b.d:0),name:(a,b)=>a.t.localeCompare(b.t),verified:(a,b)=>b.verT-a.verT}[sort];
+ return out.sort(cmp);
+}
+function card(s){
+ const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
+ const v=verifiedLabel(s);
+ return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${s.cost?`<p>Cost (as recorded): ${esc(s.cost)}</p>`:''}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${v?`<p class="small">${s.src==='net'?v.replace(/^(Last )?[Vv]erified/,'Seen')+' in the network’s own listing':v+' on '+(s.src==='osm'?'OpenStreetMap':'Open Charge Map')}</p>`:''}<p class="note">Live plug availability is not in this record. Confirm in the operator app.</p>${actions(s,`<button data-map="${esc(s.id)}">Show on map</button>`)}</article>`;
+}
+function renderList(){
+ let list=current;
+ if($('inView').checked&&map){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
+ const page=list.slice(0,shown);
+ $('results').innerHTML=page.map(card).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${stations.length?'No matching stations in the loaded data. Try changing the filters.':'No station data loaded yet. Tap “Refresh stations”.'}</div>`;
+ if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleString('en-AU',{dateStyle:'medium',timeStyle:'short'})}`:'';$('status').textContent=`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${age}${!me&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
+}
+function render(){current=filtered();shown=PAGE;renderMap(current);renderList()}
+
+/* ---------- loading (Open Charge Map + OpenStreetMap) ---------- */
+let ocmRaw=[],osmRaw=[],ocmTime=0,osmTime=0,osmExtra=0;
+let bundle=null,bundleTime=0,netExtra=0;
+const SOCK={type2_combo:['CCS (Type 2)',30],chademo:['CHAdeMO',30],tesla_supercharger:['Tesla Supercharger',30],tesla_supercharger_ccs:['CCS (Type 2)',30],type1_combo:['CCS (Type 1)',30],type2:['Type 2 (Socket Only)',20],type2_cable:['Type 2 (Tethered Connector)',20],tesla_destination:['Type 2 (Tesla destination)',20],type1:['Type 1 (J1772)',10],as3112:['Australian 3-pin socket',10]};
+// Reads "50 kW", "22000", "22 kW;50 kW": the highest figure, in kW.
+function osmKW(v){let best=0;for(const m of String(v||'').matchAll(/(\d+(?:\.\d+)?)\s*(kw|kva|w)?/gi)){let n=+m[1];if((m[2]||'').toLowerCase()==='w'||(!m[2]&&n>=1000))n/=1000;if(n<=1000)best=Math.max(best,n)}return Math.round(best)}
+function osmToSlim(e){const t=e.tags||{};if(/^(private|no)$/.test(t.access||'')||t.motorcar==='no')return null;
+ const lat=e.lat??e.center?.lat,lon=e.lon??e.center?.lon;if(!Number.isFinite(lat))return null;
+ const c=[];for(const [k,[title,cur]] of Object.entries(SOCK)){const n=t['socket:'+k];if(n&&n!=='no')c.push({t:title,kw:osmKW(t[`socket:${k}:output`]),cur,q:parseInt(n)||1})}
+ const site=osmKW(t['charge_point:output']||t['charging_station:output']||t.output||t.maxpower);if(site&&c.length===1&&!c[0].kw)c[0].kw=site;
+ const names=[t.network,t.operator,t.brand].filter(Boolean),known=names.find(n=>OPS.some(([re])=>re.test(n)));
+ const op=known||t.operator||t.brand||t.network||'';
+ return{id:'osm-'+e.type[0]+e.id,src:'osm',osmType:e.type,osmId:e.id,t:t.name||(op?op+' charging':'Charging station'),addr:[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '),town:t['addr:suburb']||t['addr:city']||t['addr:place']||'',st:t['addr:state']||'',pc:t['addr:postcode']||'',lat,lon,acc:t.access==='customers'?'Customers only':'',op,cost:t.fee==='no'?'Free':(t.charge||''),usage:'',ok:null,status:'',n:parseInt(t.capacity)||null,ver:t.check_date||t['survey:date']||'',x:names.join(' '),c}}
+// Which copy of each source to use: the live download, unless the bundled file is newer.
+const useOcm=()=>bundle&&!(ocmRaw.length&&ocmTime>bundleTime)?{raw:bundle.ocm,t:bundleTime}:{raw:ocmRaw,t:ocmTime};
+const useOsmData=()=>bundle&&!(osmRaw.length&&osmTime>bundleTime)?{raw:bundle.osmSlim,t:bundleTime}:{raw:osmRaw,t:osmTime};
+// Networks that never share a site record with Chargefox, which also runs chargers for councils, clubs and shops.
+const OWN=new Set(['Evie Networks','Tesla','Ampol AmpCharge','bp pulse','JOLT','EVX','Exploren','Everty','Wevolt',"ChargeN'Go",'Shell Recharge']);
+// How close (km) two records must be to count as the same site. 0 = never.
+function sameSiteKm(a,b){
+ if(a.src===b.src)return a.op===b.op?.06:0;
+ if(a.op&&a.op===b.op)return .15;
+ if(!a.op||!b.op)return .075;
+ // One source names the host (a council or shop) and the other names the network.
+ if(!KNOWN.has(a.op)||!KNOWN.has(b.op))return .06;
+ const other=a.op==='Chargefox'?b.op:b.op==='Chargefox'?a.op:null;
+ return other&&!OWN.has(other)?.075:0;
+}
+// Every source is merged into one list. A site found twice is shown once, with gaps filled from the second record.
+function rebuild(){
+ const list=useOcm().raw.map(x=>derive({...x,src:'ocm'})),counts={osm:0,net:0};
+ const grid=new Map(),put=s=>{const k=Math.round(s.lat*500)+':'+Math.round(s.lon*500);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(s)};
+ list.forEach(put);
+ const add=o=>{
+  const gx=Math.round(o.lat*500),gy=Math.round(o.lon*500);let hit=null,best=Infinity;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const s of grid.get((gx+i)+':'+(gy+j))||[]){
+   const lim=sameSiteKm(s,o);if(!lim)continue;const d=km([s.lat,s.lon],[o.lat,o.lon]);
+   const score=d+(s.op===o.op?0:1);if(d<lim&&score<best){best=score;hit=s}}
+  if(!hit){list.push(o);put(o);counts[o.src]++;return}
+  if(o.op&&(!hit.op||(KNOWN.has(o.op)&&!KNOWN.has(hit.op))))hit.op=o.op;
+  if(!hit.c.length||(!hit.kw&&o.kw))hit.c=o.c.length?o.c:hit.c;
+  for(const k of ['n','cost','addr','town','st','pc'])if(!hit[k])hit[k]=o[k];
+  derive(hit);
+  if(favs.has(String(o.id))&&!favs.has(String(hit.id))){favs.add(String(hit.id));localStorage.setItem(LS.favs,JSON.stringify([...favs]))}
+ };
+ if(prefs.osm)useOsmData().raw.forEach(x=>add(derive({...x})));
+ (bundle?.net||[]).forEach(x=>add(derive({acc:'',x:x.op,cost:'',usage:'',ok:null,status:'',n:null,c:[],...x,src:'net'})));
+ osmExtra=counts.osm;netExtra=counts.net;
+ stations=list.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&(s.lat||s.lon));
+ dataTime=Math.max(useOcm().t,prefs.osm?useOsmData().t:0);
+ const ops=[...new Set(stations.map(s=>s.op).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const keep=$('operator').value;
+ $('operator').innerHTML='<option value="all">All networks</option>'+ops.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+ if(ops.includes(keep))$('operator').value=keep;
+ render();updateFreeSummary();cacheInfo();
+}
+async function loadOcm(key){
+ const u='https://api.openchargemap.io/v3/poi/?output=json&countrycode=AU&maxresults=10000&compact=false&verbose=false&client=EVChargeFinder';
+ const r=await fetch(u,{headers:{'X-API-Key':key}});
+ if(r.status===401||r.status===403)throw Error('the API key was rejected');
+ if(!r.ok)throw Error('returned '+r.status);
+ ocmRaw=(await r.json()).map(slim);ocmTime=Date.now();
+ try{await idb.set('stations',{t:ocmTime,raw:ocmRaw})}catch(e){console.warn(e)}
+}
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function loadOsm(){
+ const q='[out:json][timeout:120];area["ISO3166-1"="AU"]["admin_level"="2"]->.a;(nwr["amenity"="charging_station"](area.a);nwr["man_made"="charge_point"](area.a););out center tags qt;';
+ let err;
+ for(const url of OVERPASS)try{
+  const r=await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(!r.ok)throw Error(r.status===429?'busy, try again in a minute':'returned '+r.status);
+  const j=await r.json(),raw=(j.elements||[]).map(osmToSlim).filter(Boolean);
+  // The server can time out part-way and still answer "OK": never let a short list replace a full one.
+  if(j.remark||raw.length<useOsmData().raw.length*.7)throw Error('sent an incomplete list');
+  osmRaw=raw;osmTime=Date.now();
+  try{await idb.set('osm',{t:osmTime,raw:osmRaw})}catch(e){console.warn(e)}
+  return;
+ }catch(e){err=e}
+ throw err;
+}
+async function load(){
+ const key=$('apiKey').value.trim();
+ if(!key&&!prefs.osm){$('status').textContent='Add an Open Charge Map API key under Settings (bottom of page).';$('settings').open=true;return}
+ if(!navigator.onLine){toast('You are offline. Showing saved station data.');return}
+ $('refresh').disabled=true;if(!stations.length)$('status').textContent='Loading Australian charging stations… (this can take 10–40 seconds)';
+ const problems=[],jobs=[];
+ if(key)jobs.push(loadOcm(key).catch(e=>problems.push('Open Charge Map '+e.message)));
+ if(prefs.osm)jobs.push(loadOsm().catch(e=>problems.push('OpenStreetMap '+e.message)));
+ await Promise.all(jobs);rebuild();$('refresh').disabled=false;
+ if(!stations.length)$('status').textContent='Could not load any stations. Check your connection and tap “Refresh stations”.';
+ if(problems.length)toast('Could not refresh: '+problems.join('; ')+(stations.length?'. Showing saved data.':''),8000);
+ else toast(`Loaded ${stations.length.toLocaleString()} stations.`);
+ 
+}
+async function cacheInfo(){
+ const day=t=>t?' ('+new Date(t).toLocaleDateString('en-AU')+')':'';
+ $('cacheInfo').textContent=stations.length?`${stations.length.toLocaleString()} stations: ${useOcm().raw.length.toLocaleString()} from Open Charge Map${day(useOcm().t)}, ${osmExtra.toLocaleString()} more from OpenStreetMap${prefs.osm?day(useOsmData().t):' (off)'}, ${netExtra.toLocaleString()} more from the networks' own listings${day(bundleTime)}.`:'No station data saved on this device yet.'}
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function selectTab(id,focus){
+ tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+ if(history.replaceState)history.replaceState(null,'','#'+id);
+ setTimeout(()=>{if(id==='find'&&map)map.invalidateSize();if(id==='trip'&&tripMap)tripMap.invalidateSize()},50);
+}
+tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t.dataset.tab);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();selectTab(tabs[(i+d+tabs.length)%tabs.length].dataset.tab,true)}}});
+
+/* ---------- global click handling (cards, popups, trip stops) ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='more'){shown+=PAGE;renderList();return}
+ if(b.dataset.fav){const id=String(b.dataset.fav);favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem(LS.favs,JSON.stringify([...favs]));
+  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(x=>{x.textContent=favs.has(id)?'★ Saved':'☆ Save';x.setAttribute('aria-pressed',favs.has(id))});
+  if(onlyFaves)render();return}
+ if(b.dataset.dir){const [a,c]=b.dataset.dir.split(',');window.open(gmaps(a,c),'_blank','noopener');return}
+ if(b.dataset.map){focusStation(b.dataset.map)}
+});
+
+/* ---------- find tab wiring ---------- */
+$('saveKey').onclick=()=>{localStorage.setItem(LS.key,$('apiKey').value.trim());load()};
+$('refresh').onclick=load;
+$('search').addEventListener('input',debounce(render,200));
+['speed','plug','price','operator','sort','hideDown'].forEach(id=>$(id).addEventListener('change',render));
+$('inView').addEventListener('change',()=>{shown=PAGE;renderList()});
+$('radius').addEventListener('change',async()=>{
+ if($('radius').value!=='all'&&!me){try{await getLocation()}catch(e){toast(e.message);$('radius').value='all'}}
+ if($('radius').value!=='all'&&me&&map){map.fitBounds(L.latLng(me).toBounds(Number($('radius').value)*2000))}
+ render();
+});
+$('favfilter').onclick=()=>{onlyFaves=!onlyFaves;$('favfilter').textContent=onlyFaves?'Show all stations':'★ Favourites';$('favfilter').setAttribute('aria-pressed',onlyFaves);render()};
+$('near').onclick=async()=>{
+ selectTab('find');$('near').disabled=true;
+ try{await getLocation();$('sort').value='dist';if(map)map.setView(me,12);render();toast('Sorted by distance from you.')}
+ catch(e){toast(e.message)}finally{$('near').disabled=false}
+};
+
+/* ---------- free tab ---------- */
+function updateFreeSummary(){const n=stations.filter(s=>s.price==='free').length,c=stations.filter(s=>s.price==='cond').length;$('freeResults').textContent=stations.length?`${n} records explicitly list free charging; ${c} more mention free with conditions.`:'Load station data first (Settings at the bottom of the page).'}
+$('freeLoad').onclick=()=>{$('price').value='free';$('radius').value='all';selectTab('find');render();if(map&&current.length)map.fitBounds(L.latLngBounds(current.map(s=>[s.lat,s.lon])),{padding:[20,20]})};
+$('freeNear').onclick=async()=>{
+ if(!stations.length){updateFreeSummary();return}
+ $('freeNear').disabled=true;$('freeResults').textContent='Getting your location…';
+ try{await getLocation()}catch(e){$('freeResults').textContent=e.message;$('freeNear').disabled=false;return}
+ const list=stations.filter(s=>s.price==='free'&&s.ok!==false).map(s=>(s.d=km(me,[s.lat,s.lon]),s)).sort((a,b)=>a.d-b.d).slice(0,20);
+ $('freeResults').textContent=list.length?`The ${list.length} nearest free-listed stations (nearest is ${fmtKm(list[0].d)} away):`:'No free-listed stations found in the loaded data.';
+ $('freeList').innerHTML=list.map(card).join('');$('freeNear').disabled=false;
+};
+
+/* ---------- vehicles ---------- */
+const SPECS={
+ zeekr:{name:'Zeekr 7X Performance',battery:100,use:18.3,dc:420,ac:22,plug:'CCS2',src:'CarExpert (2026–27 Zeekr 7X Performance): 100 kWh battery, 545 km WLTP, up to 420 kW DC, 22 kW AC. Consumption = 100 kWh ÷ 545 km. Usable capacity is not published separately.'},
+ geely:{name:'Geely EX2',variant:'inspire',plug:'CCS2'}
+};
+const EX2={complete:{label:'EX2 Complete',battery:35.35,use:14.0,dc:60,ac:6.6},inspire:{label:'EX2 Inspire',battery:47.14,use:13.7,dc:80,ac:6.6}};
+const EX2SRC='CarExpert (2026 Geely EX2): Complete 35.35 kWh / 252 km WLTP / 60 kW DC; Inspire 47.14 kWh / 345 km WLTP / 80 kW DC; both 6.6 kW AC. Consumption = battery ÷ WLTP range.';
+function defaultsFor(k,variant){if(k==='zeekr')return {...SPECS.zeekr};const v=variant||'inspire';return {name:'Geely EX2',variant:v,...EX2[v],plug:'CCS2',src:EX2SRC}}
+const vehicles=JSON.parse(localStorage.getItem(LS.veh)||'{}');
+['zeekr','geely'].forEach(k=>{const d=defaultsFor(k,vehicles[k]?.variant);const v=vehicles[k]||{};const out={...d};
+ for(const f of ['battery','use','dc','ac','plug'])if(v[f]!==undefined&&v[f]!==''&&v[f]!==null)out[f]=f==='plug'?v[f]:Number(v[f]);
+ vehicles[k]=out}); // migrates V4 profiles that had blank battery/consumption
+function getV(k){return vehicles[k]}
+const VF=[['battery','Usable battery capacity (kWh)','decimal'],['use','Typical consumption (kWh/100 km)','decimal'],['dc','Max DC charging power (kW)','decimal'],['ac','Max AC charging power (kW)','decimal']];
+const editing=new Set();
+function vTitle(k){const v=getV(k);return k==='geely'?'Geely '+(EX2[v.variant||'inspire']?.label||'EX2'):v.name}
+function chips(v){const r=v.battery&&v.use?Math.round(v.battery/v.use*100):null;return `<div class="chips"><div class="chip"><b>${esc(v.battery)} kWh</b>Battery</div><div class="chip"><b>${esc(v.dc)} kW</b>Max DC charging</div><div class="chip"><b>${esc(v.ac)} kW</b>Max AC charging</div><div class="chip"><b>${esc(v.use)}</b>kWh per 100 km</div>${r?`<div class="chip"><b>~${r} km</b>Range at 100%</div>`:''}</div>`}
+function vehicleCard(k){const v=getV(k),ed=editing.has(k);
+ return `<div class="card vcard"><h3>${esc(vTitle(k))}</h3>${chips(v)}<p class="small">Connector: ${esc(v.plug||'CCS2')} · ${v.edited?'your own values':'published specs'}</p>
+ ${ed?`<div>${k==='geely'?`<div class="field"><label for="geelyVariant">Variant</label><select id="geelyVariant"><option value="complete">EX2 Complete (35.35 kWh)</option><option value="inspire">EX2 Inspire (47.14 kWh)</option></select></div>`:''}
+ ${VF.map(([f,l,m])=>`<div class="field" style="margin-top:7px"><label for="${k}-${f}">${l}</label><input id="${k}-${f}" type="number" inputmode="${m}" min="0" step=".1" value="${esc(v[f])}"></div>`).join('')}
+ <div class="field" style="margin-top:7px"><label for="${k}-plug">Connector</label><input id="${k}-plug" value="${esc(v.plug||'CCS2')}"></div>
+ <p class="small">Source: ${esc(v.src||'')}</p>
+ <div class="row"><button class="primary" data-save="${k}">Save</button><button data-cancel="${k}">Cancel</button><button data-reset="${k}">Reset to published specs</button></div></div>`
+ :`<button data-edit="${k}">✎ Edit specs</button>`}</div>`}
+function renderVehicles(){$('vehicleCards').innerHTML=vehicleCard('zeekr')+vehicleCard('geely');
+ if(editing.has('geely')){$('geelyVariant').value=getV('geely').variant||'inspire';
+  $('geelyVariant').onchange=()=>{const d=defaultsFor('geely',$('geelyVariant').value);VF.forEach(([f])=>$('geely-'+f).value=d[f]);$('vehicleSaved').textContent='Variant specs filled in. Press Save to keep them.'}}
+ const tv=$('tripVehicle').value;$('tripVehicle').innerHTML=`<option value="zeekr">${esc(vTitle('zeekr'))}</option><option value="geely">${esc(vTitle('geely'))}</option>`;$('tripVehicle').value=tv||'zeekr';
+}
+function saveVehicles(){localStorage.setItem(LS.veh,JSON.stringify(vehicles))}
+$('vehicleCards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.edit){editing.add(b.dataset.edit);renderVehicles();$(b.dataset.edit+'-battery')?.focus();$('vehicleSaved').textContent=''}
+ if(b.dataset.cancel){editing.delete(b.dataset.cancel);renderVehicles()}
+ if(b.dataset.save){const k=b.dataset.save,v={...getV(k)};VF.forEach(([f])=>{const n=parseFloat($(k+'-'+f).value);if(Number.isFinite(n)&&n>0)v[f]=n});v.plug=$(k+'-plug').value.trim()||'CCS2';
+  if(k==='geely'){v.variant=$('geelyVariant').value;v.src=EX2SRC}
+  const d=defaultsFor(k,v.variant);v.edited=VF.some(([f])=>Number(v[f])!==Number(d[f]));
+  vehicles[k]=v;saveVehicles();editing.delete(k);renderVehicles();$('vehicleSaved').textContent=vTitle(k)+' saved on this device.';syncCost()}
+ if(b.dataset.reset){const k=b.dataset.reset;vehicles[k]=defaultsFor(k,k==='geely'&&$('geelyVariant')?$('geelyVariant').value:getV(k).variant);saveVehicles();editing.delete(k);renderVehicles();$('vehicleSaved').textContent='Reset to published specifications.';syncCost()}});
+
+/* ---------- trip planner ---------- */
+let tripMap,tripLayer,lastTrip=null;
+async function geocode(q){
+ q=q.trim();if(!q)throw Error('Enter both a start and a destination.');
+ const m=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);if(m)return {lat:+m[1],lon:+m[2],name:q};
+ if(/^my location$/i.test(q)){await getLocation();return {lat:me[0],lon:me[1],name:'My location'}}
+ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=au&q='+encodeURIComponent(q),{headers:{'Accept-Language':'en-AU'}});
+ if(!r.ok)throw Error('Place search is busy, try again shortly');
+ const j=await r.json();if(!j.length)throw Error(`Couldn't find “${q}” in Australia`);
+ return {lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name};
+}
+async function getRoute(a,b){
+ const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`);
+ if(!r.ok)throw Error('The routing service is busy, try again shortly');
+ const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw Error('No driving route found');
+ const rt=j.routes[0];return {km:rt.distance/1000,min:rt.duration/60,coords:rt.geometry.coordinates.map(([x,y])=>[y,x])};
+}
+// Sample the route every ~1 km with cumulative distance, then measure each station against it.
+function sampleRoute(coords){const out=[{p:coords[0],along:0}];let acc=0,last=0;for(let i=1;i<coords.length;i++){acc+=km(coords[i-1],coords[i]);if(acc-last>=1||i===coords.length-1){out.push({p:coords[i],along:acc});last=acc}}return {pts:out,total:acc}}
+function stationsAlong(samples,maxOff){
+ let minLat=90,maxLat=-90,minLon=180,maxLon=-180;samples.pts.forEach(({p})=>{minLat=Math.min(minLat,p[0]);maxLat=Math.max(maxLat,p[0]);minLon=Math.min(minLon,p[1]);maxLon=Math.max(maxLon,p[1])});
+ const pad=maxOff/90+.05,res=[];
+ for(const s of stations){
+  if(s.lat<minLat-pad||s.lat>maxLat+pad||s.lon<minLon-pad||s.lon>maxLon+pad)continue;
+  const cl=Math.cos(s.lat*Math.PI/180);let best=Infinity,along=0;
+  for(const {p,along:a} of samples.pts){const dy=(p[0]-s.lat)*111.2,dx=(p[1]-s.lon)*111.2*cl,d=dx*dx+dy*dy;if(d<best){best=d;along=a}}
+  const off=Math.sqrt(best);if(off<=maxOff)res.push({s,off,along});
+ }
+ return res.sort((a,b)=>a.along-b.along);
+}
+function planStops(o){
+ const kmPerPct=o.cap/100/(o.cons*(1+o.buffer/100))*100; // km per 1% battery
+ let pos=0,soc=o.start;const stops=[];
+ for(let guard=0;guard<25;guard++){
+  if(pos+(soc-o.arrive)*kmPerPct>=o.total)return {stops,ok:true,arrival:soc-(o.total-pos)/kmPerPct,kmPerPct};
+  const maxReach=pos+(soc-o.reserve)*kmPerPct;
+  const opts=o.cands.filter(c=>c.along>pos+3&&c.along<=maxReach&&c.along<o.total-5&&ccs2DC(c.s)&&(c.s.kw>=50||c.s.kw===0)&&c.s.ok!==false);
+  if(!opts.length)return {stops,ok:false,stuckAt:pos,maxReach,kmPerPct};
+  const lateFrom=pos+(maxReach-pos)*.6,late=opts.filter(c=>c.along>=lateFrom);
+  const eff=c=>Math.min(c.s.kw||50,o.carDc);
+  const pick=late.length?late.sort((a,b)=>eff(b)-eff(a)||a.off-b.off||b.along-a.along)[0]:opts.sort((a,b)=>b.along-a.along)[0];
+  const arr=soc-(pick.along-pos)/kmPerPct;
+  const need=o.arrive+(o.total-pick.along)/kmPerPct+3;
+  const target=Math.max(arr,Math.min(o.chargeTo,Math.ceil(need)));
+  const kwh=(target-arr)/100*o.cap,p=eff(pick);
+  stops.push({...pick,arr,target,kwh,mins:kwh/(p*.75)*60});
+  if(target<=arr+1)return {stops,ok:false,stuckAt:pick.along,maxReach,kmPerPct};
+  pos=pick.along;soc=target;
+ }
+ return {stops,ok:false,stuckAt:pos,kmPerPct};
+}
+function stopIcon(n){return L.divIcon({className:'',html:`<div style="background:#c084fc;color:#0d1326;font-weight:800;border:2px solid #fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center">${n}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}
+function drawTrip(route,a,b,stops,cands){
+ if(!window.L)return;$('tripMapWrap').classList.remove('hidden');
+ if(!tripMap){tripMap=L.map('tripMap',{preferCanvas:true});tileLayer().addTo(tripMap);tripLayer=L.layerGroup().addTo(tripMap)}
+ tripMap.invalidateSize();tripLayer.clearLayers();
+ const line=L.polyline(route.coords,{color:'#c084fc',weight:5,opacity:.9}).addTo(tripLayer);
+ cands.filter(c=>c.s.dc&&!stops.some(x=>x.s===c.s)).forEach(c=>L.circleMarker([c.s.lat,c.s.lon],{radius:5,weight:1,color:'#0d1326',fillColor:colour(c.s),fillOpacity:.85}).bindPopup(()=>popupHtml(c.s)).addTo(tripLayer));
+ L.circleMarker([a.lat,a.lon],{radius:8,color:'#fff',weight:3,fillColor:'#2d8cff',fillOpacity:1}).bindTooltip('Start').addTo(tripLayer);
+ L.circleMarker([b.lat,b.lon],{radius:8,color:'#fff',weight:3,fillColor:'#ff6b6b',fillOpacity:1}).bindTooltip('Destination').addTo(tripLayer);
+ stops.forEach((st,i)=>L.marker([st.s.lat,st.s.lon],{icon:stopIcon(i+1)}).bindPopup(()=>popupHtml(st.s)).addTo(tripLayer));
+ tripMap.fitBounds(line.getBounds(),{padding:[20,20]});
+}
+function tripInputs(){const k=$('tripVehicle').value,v=getV(k);return {k,v,cap:Number(v.battery),cons:Number(v.use),carDc:Number(v.dc)||50,start:num('tripSoc'),arrive:num('arrivalSoc'),reserve:num('reserveSoc'),chargeTo:num('chargeTo'),buffer:num('buffer')||0}}
+async function planTrip(){
+ const out=$('tripOutput'),st=$('tripStatus');out.classList.add('hidden');
+ const I=tripInputs();
+ if(!I.cap||!I.cons){st.textContent='Set the battery capacity and consumption for this vehicle under My vehicles.';return}
+ if(!(I.start>I.arrive)){st.textContent='Starting battery must be higher than the arrival target.';return}
+ const from=$('tripFrom').value.trim(),to=$('tripTo').value.trim();
+ let route=null,a,b;
+ if(from&&to){
+  $('planTrip').disabled=true;st.textContent='Finding places…';
+  try{[a,b]=await Promise.all([geocode(from),geocode(to)]);st.textContent='Calculating route…';route=await getRoute(a,b);$('tripKm').value=Math.round(route.km)}
+  catch(e){st.textContent=e.message+(num('tripKm')?'. Using the distance you entered instead.':'. You can also type the distance manually.');$('planTrip').disabled=false;if(!num('tripKm'))return}
+  $('planTrip').disabled=false;
+ }
+ const total=route?route.km:num('tripKm');
+ if(!total){st.textContent='Enter a start and destination, or a trip distance.';return}
+ const needKwh=total*I.cons*(1+I.buffer/100)/100,usable=I.cap*(I.start-I.arrive)/100,arrNoCharge=I.start-needKwh/I.cap*100;
+ let html=`<div class="metrics"><div class="metric"><span>Distance</span><strong>${Math.round(total)} km</strong></div>${route?`<div class="metric"><span>Driving time</span><strong>${fmtMin(route.min)}</strong></div>`:''}<div class="metric"><span>Energy needed</span><strong>${needKwh.toFixed(1)} kWh</strong></div><div class="metric"><span>Arrival without charging</span><strong style="color:${arrNoCharge>=I.arrive?'var(--green)':'var(--red)'};--mc:${arrNoCharge>=I.arrive?'var(--green)':'var(--red)'}">${arrNoCharge>=0?Math.round(arrNoCharge)+'%':'Not reachable'}</strong></div></div>`;
+ let stops=[],cands=[];
+ if(needKwh<=usable){html+=`<div class="result">No charging stop needed. Estimated arrival battery: <b>${Math.round(arrNoCharge)}%</b> including a ${I.buffer}% conditions buffer.</div>`}
+ else if(!route){html+=`<div class="result">Estimated additional charging needed: <b>${(needKwh-usable).toFixed(1)} kWh</b>. Enter a start and destination to get suggested stops.</div>`}
+ else if(!stations.length){html+=`<div class="result">You'll need about <b>${(needKwh-usable).toFixed(1)} kWh</b> of charging on the way. Load the station data (Settings, bottom of page) to get suggested stops.</div>`}
+ else{
+  const samples=sampleRoute(route.coords);
+  cands=stationsAlong(samples,Number($('detour').value));
+  const scale=route.km/samples.total;cands.forEach(c=>c.along*=scale);
+  const plan=planStops({...I,total,cands});stops=plan.stops;
+  const chargeMins=stops.reduce((t,x)=>t+x.mins,0);
+  html+=`<div class="metrics"><div class="metric"><span>Charging stops</span><strong>${stops.length}</strong></div><div class="metric"><span>Est. charging time</span><strong>${fmtMin(chargeMins)}</strong></div><div class="metric"><span>Est. total time</span><strong>${fmtMin(route.min+chargeMins)}</strong></div>${plan.ok?`<div class="metric"><span>Est. arrival battery</span><strong>${Math.round(plan.arrival)}%</strong></div>`:''}</div>`;
+  html+=stops.map((x,i)=>`<div class="stop"><b>Stop ${i+1}: ${esc(x.s.t)}</b><div class="small">${esc(x.s.op||'Operator not supplied')} · ${esc([x.s.town,x.s.st].filter(Boolean).join(', '))}</div><div>After ${Math.round(x.along)} km${x.off>=.5?` (${fmtKm(x.off)} off route)`:''} · arrive ~${Math.round(x.arr)}% → charge to ${Math.round(x.target)}% · ~${x.kwh.toFixed(0)} kWh · ~${fmtMin(x.mins)} at ${Math.min(x.s.kw||50,I.carDc)} kW${x.s.kw?'':' (power not recorded, 50 kW assumed)'}</div><div class="small">${esc(plugsText(x.s))} · ${priceLabel(x.s)}${x.s.cost?': '+esc(x.s.cost):''} · ${esc(statusLabel(x.s))}</div>${actions(x.s)}</div>`).join('');
+  if(!plan.ok)html+=`<div class="result" style="border:1px solid var(--red)"><b>No known CCS2 fast charger (50 kW+) within range after ${Math.round(plan.stuckAt)} km.</b><br><span class="small">Try a higher starting or charge-to %, a larger detour, or check Charge@Large / PlugShare for sites missing from this app. Slower AC chargers near the route are shown on the map.</span></div>`;
+  const dcNear=cands.filter(c=>ccs2DC(c.s)&&(c.s.kw>=50||c.s.kw===0)).length;
+  html+=`<p class="small">${dcNear} CCS2 fast-charging sites found within ${$('detour').value} km of the route. Charging times assume ~75% of the lower of the charger and car peak power, so treat them as rough.</p>`;
+ }
+ const wp=stops.slice(0,9).map(x=>`${x.s.lat},${x.s.lon}`).join('|');
+ html+=`<p class="row"><button class="primary" id="openRoute">Open in Google Maps${stops.length?' with stops':''} ↗</button></p><p class="note">Estimate only. Speed, weather, terrain, towing and battery health change consumption. Check each charger in the operator's app before relying on it.</p>`;
+ out.innerHTML=html;out.classList.remove('hidden');st.textContent=route?`Route: ${a.name.split(',').slice(0,2).join(',')} → ${b.name.split(',').slice(0,2).join(',')}`:'';
+ $('openRoute').onclick=()=>{const f=from||(a&&`${a.lat},${a.lon}`),t=to||(b&&`${b.lat},${b.lon}`);if(!f||!t){toast('Enter both a start and a destination.');return}
+  window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(f)}&destination=${encodeURIComponent(t)}${wp?'&waypoints='+encodeURIComponent(wp):''}&travelmode=driving`,'_blank','noopener')};
+ if(route)drawTrip(route,a,b,stops,cands);
+ lastTrip={from,to};localStorage.setItem('evcf-trip',JSON.stringify({from,to,v:$('tripVehicle').value}));
+}
+$('planTrip').onclick=planTrip;
+['tripFrom','tripTo'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')planTrip()}));
+$('tripFrom').addEventListener('input',()=>$('tripKm').value='');$('tripTo').addEventListener('input',()=>$('tripKm').value='');
+$('swapTrip').onclick=()=>{const f=$('tripFrom').value;$('tripFrom').value=$('tripTo').value;$('tripTo').value=f};
+$('tripHere').onclick=async()=>{try{await getLocation();$('tripFrom').value=`${me[0].toFixed(5)},${me[1].toFixed(5)}`}catch(e){toast(e.message)}};
+try{const t=JSON.parse(localStorage.getItem('evcf-trip')||'null');if(t){$('tripFrom').value=t.from||'';$('tripTo').value=t.to||'';if(t.v)$('tripVehicle').value=t.v}}catch{}
+
+/* ---------- cost ---------- */
+function syncCost(){const k=$('costVehicle').value;const on=k!=='custom';['costFrom','costTo'].forEach(id=>$(id).disabled=!on);if(!on)return;const v=getV(k),f=num('costFrom'),t=num('costTo');if(v.battery&&t>f)$('energy').value=(v.battery*(t-f)/100).toFixed(1)}
+['costVehicle','costFrom','costTo'].forEach(id=>$(id).addEventListener('input',syncCost));
+$('calcCost').onclick=()=>{const e=num('energy'),c=num('cents'),f=num('fee')||0;
+ if(!(e>0)||!(c>=0)||f<0){$('costOutput').textContent='Enter a positive energy amount and a price.';return}
+ const cost=e*c/100+f,k=$('costVehicle').value,v=k!=='custom'?getV(k):null;
+ const per100=v&&v.use?` · about <b>$${(v.use*c/100).toFixed(2)} per 100 km</b> at ${v.use} kWh/100 km`:'';
+ const km_=v&&v.use?` · adds roughly ${Math.round(e/v.use*100)} km of range`:'';
+ $('costOutput').innerHTML=`Estimated session cost: <strong>$${cost.toFixed(2)}</strong>${per100}${km_}<br><small>${e.toFixed(1)} kWh × ${c.toFixed(1)} c/kWh + $${f.toFixed(2)} fee. Excludes idle, parking or other charges not entered, and charging losses (often 5–10% on AC).</small>`};
+$('compare').onclick=()=>{const e=num('compareKwh'),a=num('priceA'),b=num('priceB');if(!(e>0)){return}$('compareOut').classList.remove('hidden');$('compareOut').innerHTML=`At ${e} kWh: Price A = <b>$${(e*a/100).toFixed(2)}</b>; Price B = <b>$${(e*b/100).toFixed(2)}</b>.<br>Difference: <b>$${Math.abs(e*(a-b)/100).toFixed(2)}</b>${a!==b?` (${a<b?'A':'B'} is cheaper)`:''}.`};
+
+/* ---------- settings ---------- */
+$('apiKey').value=localStorage.getItem(LS.key)||'';
+$('darkTiles').checked=prefs.darkTiles;document.body.classList.toggle('dark-tiles',prefs.darkTiles);
+$('darkTiles').onchange=()=>{prefs.darkTiles=$('darkTiles').checked;savePrefs();document.body.classList.toggle('dark-tiles',prefs.darkTiles)};
+function applyTheme(){document.body.classList.toggle('light',prefs.theme==='light');document.querySelector('meta[name=theme-color]').content=prefs.theme==='light'?'#2563eb':'#1d4ed8'}
+$('theme').value=prefs.theme;applyTheme();
+$('theme').onchange=()=>{prefs.theme=$('theme').value;prefs.darkTiles=prefs.theme!=='light';$('darkTiles').checked=prefs.darkTiles;document.body.classList.toggle('dark-tiles',prefs.darkTiles);savePrefs();applyTheme()};
+$('useOsm').checked=prefs.osm;
+$('useOsm').onchange=()=>{prefs.osm=$('useOsm').checked;savePrefs();if(prefs.osm&&!useOsmData().raw.length)load();else rebuild()};
+$('clearCache').onclick=async()=>{await idb.del('stations');await idb.del('osm');ocmRaw=[];osmRaw=[];ocmTime=osmTime=0;rebuild();toast('Downloaded station data cleared. The built-in list stays.')};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}render();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
+
+/* ---------- start-up ---------- */
+initMap();renderVehicles();syncCost();
+const startTab=location.hash.slice(1);if(tabs.some(t=>t.dataset.tab===startTab))selectTab(startTab);
+(async()=>{
+ // Bundled station file: works without an API key, and is kept on the device for offline use.
+ try{const b=window.EVCF_BUNDLE;if(b)idb.get('bundle').then(o=>o?.date===b.date||idb.set('bundle',b)).catch(()=>{});bundle=b||await idb.get('bundle')||null;
+  if(bundle){bundleTime=Date.parse(bundle.date);bundle={...bundle,osmSlim:bundle.osm.map(osmToSlim).filter(Boolean)}}}catch(e){console.warn(e)}
+ try{const c=await idb.get('stations');if(c?.raw?.length){ocmRaw=c.raw;ocmTime=c.t}}catch(e){console.warn(e)}
+ try{const c=await idb.get('osm');if(c?.raw?.length){osmRaw=c.raw;osmTime=c.t}}catch(e){console.warn(e)}
+ if(bundle||ocmRaw.length||osmRaw.length)rebuild();else renderList();
+ const day=24*3600e3,key=localStorage.getItem(LS.key);
+ if((key&&Date.now()-ocmTime>day)||(prefs.osm&&Date.now()-osmTime>day))load();
+})();
+addEventListener('offline',()=>toast('You are offline. Saved stations still work; routing and map tiles need internet.'));
+
+/* ---------- service worker with update prompt ---------- */
+if('serviceWorker' in navigator){
+ window.addEventListener('load',async()=>{
+  try{
+   const reg=await navigator.serviceWorker.register('./sw.js');
+   const offer=w=>{$('updateBar').classList.remove('hidden');$('updateNow').onclick=()=>w.postMessage('skipWaiting')};
+   if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+  }catch(e){}
+ });
+}
+</script>
+</body></html>
