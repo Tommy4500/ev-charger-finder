@@ -31,6 +31,9 @@ def read_bundle(path):
 
 state = lambda x: x.get('st') or (x.get('tags') or {}).get('addr:state') or ''
 has_plugs = lambda x: bool(x.get('c')) or any(k.startswith('socket:') for k in x.get('tags') or {})
+tag = lambda x, *ks: any((x.get('tags') or {}).get(k) for k in ks)
+findable = lambda x: bool(x.get('town') or x.get('pc')) or tag(x, 'addr:suburb', 'addr:city', 'addr:place', 'addr:postcode')
+has_street = lambda x: bool(x.get('addr') or x.get('near')) or tag(x, 'addr:street')
 key = lambda x: f"{x.get('type', '')}{x.get('id')}"
 
 def problems(new, old, extra, prices, allow_big_change=False):
@@ -44,6 +47,8 @@ def problems(new, old, extra, prices, allow_big_change=False):
         if off > 0.01 * len(rows): bad.append(f'{name}: {off} chargers are not in Australia')
         placed = sum(state(x) in STATES for x in rows)
         if placed < 0.95 * len(rows): bad.append(f'{name}: only {placed} of {len(rows)} chargers have a state')
+        found = sum(map(findable, rows))
+        if found < 0.97 * len(rows): bad.append(f'{name}: only {found} of {len(rows)} chargers have a suburb or postcode')
     if new['hand'] != extra: bad.append('the chargers in extra_stations.json did not all carry over')
     if new.get('prices', []) != prices: bad.append('the prices in known_prices.json did not all carry over')
     if len({key(x) for x in extra}) != len(extra): bad.append('extra_stations.json has a repeated id')
@@ -54,6 +59,8 @@ def problems(new, old, extra, prices, allow_big_change=False):
         if len(b) > MAX_GROWTH * len(a): bad.append(f'{name}: jumped from {len(a)} to {len(b)} chargers')
         p, q = sum(map(has_plugs, old[k])), sum(map(has_plugs, new[k]))
         if q < MIN_KEPT * p: bad.append(f'{name}: chargers with plug details fell from {p} to {q}')
+        p, q = sum(map(has_street, old[k])), sum(map(has_street, new[k]))
+        if q < MIN_KEPT * p: bad.append(f'{name}: chargers with a street fell from {p} to {q}')
     a, b = (Counter(state(x) for k in SOURCES for x in bundle[k]) for bundle in (old, new))
     for s in sorted(STATES):
         if a[s] >= 40 and b[s] < MIN_STATE * a[s]: bad.append(f'{s}: fell from {a[s]} to {b[s]} listings')

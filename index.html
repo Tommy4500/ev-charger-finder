@@ -722,7 +722,8 @@ a{color:var(--green)}
 .chip:nth-child(1) b{color:var(--green)}.chip:nth-child(2) b{color:var(--purple)}.chip:nth-child(3) b{color:var(--blue)}.chip:nth-child(4) b{color:var(--orange)}.chip:nth-child(5) b{color:var(--pink)}
 @media(min-width:800px){.map{height:60vh}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 .cost{margin:9px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);overflow-wrap:anywhere}
-.split{grid-column:1/-1;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:16px}#cheapBtn[aria-pressed=true]{background:var(--green);color:var(--panel);border-color:var(--green)}
+.split{grid-column:1/-1;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:16px}.tick{display:inline-flex;align-items:center;gap:8px;margin:0;padding:0 14px;min-height:42px;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--ink);white-space:nowrap;cursor:pointer}.toolbar .tick input{flex:none;width:18px;min-width:0;margin:0}.tick:has(:checked){border-color:var(--accent)}
+#cheapBtn[aria-pressed=true]{background:var(--green);color:var(--panel);border-color:var(--green)}
 .tiles{display:flex;flex-wrap:wrap;gap:4px}.tile{flex:1 1 110px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:4px 9px;border-radius:7px;font-size:13px}.tile b{font-size:18px}.cost s{font-size:12px;color:var(--muted)}.cost td s+b{font-size:17px}
 .cost table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;margin:0 0 4px}
 .cost th,.cost td{padding:6px 4px;text-align:center;border-radius:7px;vertical-align:top}
@@ -760,6 +761,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <input id="search" type="search" placeholder="Search suburb, postcode, station or operator…" aria-label="Search stations">
 <button class="primary" id="refresh">Refresh stations</button>
 <button id="cheapBtn" aria-pressed="false">↓ Cheapest first</button>
+<label class="tick"><input type="checkbox" id="closestBox"> Closest to me</label>
 <button id="favfilter" aria-pressed="false">★ Favourites</button>
 <button id="addOpen">＋ Add missing charger</button>
 </div>
@@ -905,7 +907,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use the Live status tab for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
 <p class="small">Version <span id="ver"></span></p>
 </details>
-<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, notes, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
+<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Postcodes and nearest streets: incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement. Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, notes, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
 </main>
 <dialog id="noteDlg" aria-labelledby="nTitle"><form id="noteForm">
 <h2 id="nTitle"></h2>
@@ -940,7 +942,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.9.0';
+const APP_VERSION='5.10.0';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes'};
 const PAGE=60;
@@ -990,7 +992,7 @@ function derive(s){
  s.dc=s.c.some(c=>c.cur===30||(c.cur==null&&(/ccs|chademo|combo/i.test(c.t)||c.kw>=25)));
  s.ac=s.c.some(c=>c.cur===10||c.cur===20||(c.cur==null&&plugKind(c.t)==='type2'&&c.kw<25));
  s.price=priceKind(s.cost);
- s.q=[s.t,s.town,s.addr,s.pc,s.st,STATE_NAME[s.st]||'',s.op,s.x||''].join(' ').toLowerCase();
+ s.q=[s.t,s.town,s.addr,s.near||'',s.pc,s.st,STATE_NAME[s.st]||'',s.op,s.x||''].join(' ').toLowerCase();
  s.verT=s.ver?Date.parse(s.ver)||0:0;
  return s;
 }
@@ -1387,10 +1389,10 @@ function filtered(){
 function card(s,i){
  const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity;
  const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
- return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
+ return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||(s.near?'Near '+s.near:'Street address not supplied'))}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
 }
 function renderList(){
- const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';
+ const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';if(!locating)$('closestBox').checked=!!me&&$('sort').value==='dist';
  let list=current;const rad=radiusKm();if(rad)list=list.filter(s=>s.d<=rad);const inRad=list.length;
  if($('inView').checked&&map){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
  const page=list.slice(0,shown),known=cheap?list.filter(s=>s.best<Infinity).length:0;
@@ -1415,7 +1417,7 @@ function osmToSlim(e){const t=e.tags||{};if(/^(private|no)$/.test(t.access||'')|
  const site=osmKW(t['charge_point:output']||t['charging_station:output']||t.output||t.maxpower);if(site&&c.length===1&&!c[0].kw)c[0].kw=site;
  const names=[t.network,t.operator,t.brand].filter(Boolean),known=names.find(n=>OPS.some(([re])=>re.test(n)));
  const op=known||t.operator||t.brand||t.network||'';
- return{id:'osm-'+e.type[0]+e.id,src:'osm',osmType:e.type,osmId:e.id,t:t.name||(op?op+' charging':'Charging station'),addr:[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '),town:t['addr:suburb']||t['addr:city']||t['addr:place']||'',st:t['addr:state']||'',pc:t['addr:postcode']||'',lat,lon,acc:t.access==='customers'?'Customers only':'',op,cost:t.fee==='no'?'Free':(t.charge||''),usage:'',ok:null,status:'',n:parseInt(t.capacity)||null,ver:t.check_date||t['survey:date']||'',x:names.join(' '),c}}
+ return{id:'osm-'+e.type[0]+e.id,src:'osm',osmType:e.type,osmId:e.id,t:t.name||(op?op+' charging':'Charging station'),addr:[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '),town:t['addr:suburb']||t['addr:city']||t['addr:place']||'',st:t['addr:state']||'',pc:t['addr:postcode']||'',near:e.near||'',lat,lon,acc:t.access==='customers'?'Customers only':'',op,cost:t.fee==='no'?'Free':(t.charge||''),usage:'',ok:null,status:'',n:parseInt(t.capacity)||null,ver:t.check_date||t['survey:date']||'',x:names.join(' '),c}}
 // Which copy of each source to use: the live download, unless the bundled file is newer.
 const useOcm=()=>bundle&&!(ocmRaw.length&&ocmTime>bundleTime)?{raw:bundle.ocm,t:bundleTime}:{raw:ocmRaw,t:ocmTime};
 const useOsmData=()=>bundle&&!(osmRaw.length&&osmTime>bundleTime)?{raw:bundle.osmSlim,t:bundleTime}:{raw:osmRaw,t:osmTime};
@@ -1432,8 +1434,16 @@ function sameSiteKm(a,b){
  return other&&!OWN.has(other)?.075:0;
 }
 // Every source is merged into one list. A site found twice is shown once, with gaps filled from the second record.
+// Live downloads often leave out the suburb, postcode or street, so take what the built-in list knows about the same record.
+const placed=new Map();
+function withPlace(x){const b=placed.get(String(x.id));if(b){for(const k of ['addr','town','st','pc'])if(!x[k])x[k]=b[k]||'';if(!x.addr)x.near=x.near||b.near||''}return x}
+// Directions go to the map position, so a charger without a usable one (none, or outside Australia and its islands) isn't shown.
+// Anything the driver added or saved something about stays.
+let unplaced=0;
+const showable=s=>!!((s.lat>-56&&s.lat<-8&&s.lon>96&&s.lon<169)||s.src==='mine'||favs.has(String(s.id))||priceFor.has(String(s.id))||noteFor.has(String(s.id)));
 function rebuild(){
- const list=useOcm().raw.map(x=>derive({...x,src:'ocm'})),counts={osm:0,net:0,hand:0};
+ placed.clear();for(const x of [...bundle?.ocm||[],...bundle?.osmSlim||[]])placed.set(String(x.id),x);
+ const list=useOcm().raw.map(x=>derive(withPlace({...x,src:'ocm'}))),counts={osm:0,net:0,hand:0};
  const grid=new Map(),put=s=>{const k=Math.round(s.lat*500)+':'+Math.round(s.lon*500);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(s)};
  list.forEach(put);
  const add=o=>{
@@ -1445,11 +1455,11 @@ function rebuild(){
   if(o.t&&/^Charging station$/i.test(hit.t))hit.t=o.t;
   if(o.op&&(!hit.op||(o.op!=='Tesla'&&KNOWN.has(o.op)&&!KNOWN.has(hit.op))))hit.op=o.op;
   if(!hit.c.length||(!hit.kw&&o.kw))hit.c=o.c.length?o.c:hit.c;
-  for(const k of ['n','cost','addr','acc','town','st','pc'])if(!hit[k])hit[k]=o[k];
+  for(const k of ['n','cost','addr','acc','town','st','pc'])if(!hit[k])hit[k]=o[k];if(!hit.addr&&!hit.near)hit.near=o.near;
   hit.teslaOpen=hit.teslaOpen||o.teslaOpen;derive(hit);
   if(favs.has(String(o.id))&&!favs.has(String(hit.id))){favs.add(String(hit.id));localStorage.setItem(LS.favs,JSON.stringify([...favs]))}
  };
- if(prefs.osm)useOsmData().raw.forEach(x=>add(derive({...x})));
+ if(prefs.osm)useOsmData().raw.forEach(x=>add(derive(withPlace({...x}))));
  const blank={acc:'',cost:'',usage:'',ok:null,status:'',n:null,c:[]};
  (bundle?.hand||[]).forEach(x=>add(derive({...blank,x:x.op,...x,src:'hand'})));
  (bundle?.net||[]).forEach(x=>add(derive({acc:'',x:x.op,cost:'',usage:'',ok:null,status:'',n:null,c:[],...x,src:'net'})));
@@ -1461,12 +1471,13 @@ function rebuild(){
  mine.forEach(m=>list.push(derive({...blank,...m,x:'',c:mineConns(m),src:'mine'})));
  osmExtra=counts.osm;netExtra=counts.net;
  stations=list.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&(s.lat||s.lon));
+ linkPrices();unplaced=stations.length;stations=stations.filter(showable);unplaced-=stations.length;
  dataTime=Math.max(useOcm().t,prefs.osm?useOsmData().t:0);
  const ops=[...new Set(stations.map(s=>s.op).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const keep=$('operator').value;
  $('operator').innerHTML='<option value="all">All networks</option>'+ops.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
  if(ops.includes(keep))$('operator').value=keep;
- linkPrices();render();updateFreeSummary();cacheInfo();
+ render();updateFreeSummary();cacheInfo();
 }
 async function loadOcm(key){
  const u='https://api.openchargemap.io/v3/poi/?output=json&countrycode=AU&maxresults=10000&compact=false&verbose=false&client=EVChargeFinder';
@@ -1544,7 +1555,7 @@ async function load(){
 }
 async function cacheInfo(){
  const day=t=>t?' ('+new Date(t).toLocaleDateString('en-AU')+')':'';
- $('cacheInfo').textContent=stations.length?`${stations.length.toLocaleString()} stations: ${useOcm().raw.length.toLocaleString()} from Open Charge Map${day(useOcm().t)}, ${osmExtra.toLocaleString()} more from OpenStreetMap${prefs.osm?day(useOsmData().t):' (off)'}, ${netExtra.toLocaleString()} more from the networks' own listings${day(bundleTime)}${mine.length?`, and ${mine.length} added by you`:''}.`:'No station data saved on this device yet.'}
+ $('cacheInfo').textContent=stations.length?`${stations.length.toLocaleString()} stations: ${useOcm().raw.length.toLocaleString()} from Open Charge Map${day(useOcm().t)}, ${osmExtra.toLocaleString()} more from OpenStreetMap${prefs.osm?day(useOsmData().t):' (off)'}, ${netExtra.toLocaleString()} more from the networks' own listings${day(bundleTime)}${mine.length?`, and ${mine.length} added by you`:''}.${unplaced?` ${unplaced.toLocaleString()} hidden because the recorded map position is outside Australia.`:''}`:'No station data saved on this device yet.'}
 
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
@@ -1587,6 +1598,14 @@ $('radius').addEventListener('change',async()=>{
 $('results').addEventListener('click',e=>{const b=e.target.closest('[data-radius]');if(b){$('radius').value=b.dataset.radius;zoomRadius();render()}});
 $('favfilter').onclick=()=>{onlyFaves=!onlyFaves;$('favfilter').textContent=onlyFaves?'Show all stations':'★ Favourites';$('favfilter').setAttribute('aria-pressed',onlyFaves);render()};
 // One tap for cheapest first, another for nearest first. Chargers without a total follow, nearest first.
+// Ticked when the list is sorted nearest first from the driver's position. Unticking swaps to cheapest, so one of the two stays on.
+let locating=false;
+$('closestBox').onchange=async()=>{const b=$('closestBox');
+ if(!b.checked){$('sort').value='cheap';render();return}
+ const before=$('sort').value;
+ if(!me){locating=true;try{await getLocation()}catch(e){locating=false;renderList();toast(e.message+' Closest to me needs your location.',8000);return}locating=false;
+  if($('sort').value!==before){renderList();return}}
+ locNote='';$('sort').value='dist';render();$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('cheapBtn').onclick=()=>{const on=$('sort').value!=='cheap';$('sort').value=on?'cheap':'dist';render();if(on)$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('near').onclick=async()=>{
  selectTab('find');$('near').disabled=true;

@@ -15,4 +15,4 @@ The list rebuilds itself every week. Add chargers to `extra_stations.json`, not 
 
 For each release, change `APP_VERSION` in `index.html` and `VERSION` in `sw.js`.
 
-Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0), Overture Maps Foundation (CDLA Permissive 2.0).
+Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0), Overture Maps Foundation (CDLA Permissive 2.0). Incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement.
