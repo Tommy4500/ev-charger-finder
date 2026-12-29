@@ -700,11 +700,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);padding:0
 .leaflet-popup-content button{padding:6px 8px;font-size:12px;margin:6px 4px 0 0}.leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--muted)!important}.leaflet-control-attribution a{color:var(--green)!important}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:7px 2px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-#results,.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
+#results,.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px;align-items:start}
 .station{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--sc,var(--blue));border-radius:13px;padding:13px}.station h3{font-size:16px;margin:0 0 5px}
 .station p,.muted{font-size:13px;color:var(--muted);margin:5px 0}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .pill{background:color-mix(in srgb,currentColor 16%,transparent);color:var(--blue);font-size:11px;border-radius:20px;padding:4px 8px;font-weight:600}.pill.kw{color:var(--purple)}.pill.dist{color:var(--teal)}.pill.ok{color:var(--green)}.pill.warn{color:var(--amber)}.pill.bad{color:var(--red)}.pill.free{color:var(--amber)}.pill.src{color:var(--pink)}
-.station button,.station a.btn{padding:7px 9px;margin:5px 5px 0 0;font-size:13px}
+.station button,.station a.btn{padding:6px 8px;margin:6px 4px 0 0;font-size:12px}
 .note{font-size:12px;color:var(--amber);line-height:1.5}.status{font-size:13px;color:var(--muted);padding:8px 1px}
 .card h2{font-size:17px;margin:0 0 8px}.card h3{font-size:15px;margin:0 0 7px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}.field label{font-size:12px;color:var(--muted)}
@@ -730,7 +730,9 @@ a{color:var(--green)}
 .cost td b{font-size:20px}.cost .pk{background:color-mix(in srgb,var(--orange) 20%,transparent)}.cost .sh{background:color-mix(in srgb,var(--blue) 18%,transparent)}.cost .op{background:color-mix(in srgb,var(--green) 18%,transparent)}
 .cost .now{box-shadow:inset 0 0 0 2px var(--ink)}.cost .tag{display:inline-block;background:var(--ink);color:var(--panel);border-radius:5px;padding:0 5px;font-size:11px}
 .cost details{margin-top:5px;font-size:12px;color:var(--muted)}.cost summary{cursor:pointer;padding:4px 0}
-.quote{margin:9px 0;padding:10px 11px;border:1px solid var(--green);border-radius:10px;background:var(--panel2)}.quote.none{border-color:var(--line)}
+.quote{margin:7px 0;padding:7px 10px;border:1px solid var(--green);border-radius:10px;background:var(--panel2)}.quote.none{border-color:var(--line)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.station .qtop button,.leaflet-popup-content .qtop button{margin:0;white-space:nowrap}
+.station p{margin:3px 0}.station .pills{margin:6px 0}.station .cost{margin:7px 0;padding:6px 10px}.cost .flat b{font-size:17px}
 .qmain{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.qmain b{font-size:24px;color:var(--green)}.qmain .qno{font-size:17px;color:var(--ink)}.qopt+.qopt{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.qopt+.qopt .qmain b{font-size:18px}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
@@ -806,6 +808,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <label class="check"><input type="checkbox" id="inView"> List only what's in map view</label>
 </div>
 </div>
+<p class="small" style="margin:8px 2px 0">Listed prices can be old. Check the price and live plug status in the network’s app before you go.</p>
 <div class="status" id="status" role="status" aria-live="polite">Loading Australian chargers…</div>
 <div id="map" class="map" role="region" aria-label="Map of charging stations"></div>
 <div class="legend" aria-hidden="true"><span><i class="dot" style="background:var(--purple)"></i>150+ kW</span><span><i class="dot" style="background:var(--green)"></i>50–149 kW DC</span><span><i class="dot" style="background:var(--teal)"></i>DC under 50 kW</span><span><i class="dot" style="background:var(--blue)"></i>AC</span><span><i class="dot" style="background:#94a3b8"></i>Power unknown</span><span><i class="dot" style="background:transparent;border:2px solid var(--amber)"></i>Free listed</span><span><i class="dot" style="background:var(--red)"></i>Reported not operational</span></div>
@@ -923,7 +926,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.7.0';
+const APP_VERSION='5.7.1';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices'};
 const PAGE=60;
@@ -987,7 +990,6 @@ function plugOk(s,v){return v==='all'||(v==='mine'&&fitsMine(s))||(v==='ccs2'&&s
 function colour(s){if(s.ok===false)return '#f87171';if(s.kw>=150)return '#c084fc';if(s.dc&&s.kw>=50)return '#4ade80';if(s.dc)return '#2dd4bf';if(s.kw>0||s.ac)return '#60a5fa';return '#94a3b8'}
 function priceLabel(s){return {free:'Free listed',cond:'Free mentioned – check conditions',paid:'Price listed',listed:'Pricing note listed',unknown:'Price not supplied'}[s.price]}
 function statusLabel(s){return s.ok===true?'Reported operational':s.ok===false?(s.status||'Reported not operational'):'Status not confirmed'}
-function verifiedLabel(s){if(!s.verT)return '';const days=Math.round((Date.now()-s.verT)/864e5);return days<1?'Verified today':days<60?`Verified ${days} days ago`:`Last verified ${new Date(s.verT).toLocaleDateString('en-AU',{month:'short',year:'numeric'})}`}
 function plugsText(s){const m={};s.c.forEach(c=>{const k=(c.t||'Unknown plug')+(c.kw?` ${c.kw} kW`:'');m[k]=(m[k]||0)+(c.q||1)});return Object.entries(m).map(([k,n])=>n>1?`${n}× ${k}`:k).join(', ')||'Plug type not supplied'}
 function gmaps(lat,lon){return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`}
 function detailsLink(s){return ['net','hand','mine'].includes(s.src)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`:s.src==='osm'?`https://www.openstreetmap.org/${s.osmType}/${s.osmId}`:`https://openchargemap.org/site/poi/details/${encodeURIComponent(s.id)}`}
@@ -1068,7 +1070,7 @@ function costHtml(s,now){
  const flat=parseFlat(s.cost);
  if(flat)return `<div class="cost">${flat.map(([n,p])=>`<span class="flat">${n?n+' ':''}<b>${fmtPrice(p)}</b>${p?' per kWh':''}</span>`).join('')}</div>`;
  const t=parseTariff(s.cost);
- if(!t)return `<div class="cost"><span class="small">Cost (as recorded)</span><div>${esc(s.cost)}</div></div>`;
+ if(!t)return `<div class="cost"><span class="small">Cost (as recorded):</span> ${esc(s.cost)}</div>`;
  const when=r=>r.other?'all other times':r.win.map(([f,u])=>`${fmtTime(f)} to ${fmtTime(u)}`).join(', ')+(r.days?', Mon to Fri':'');
  const mins=localMinutes(s,now),key=g=>g.rates.map(when).join('|');
  // Dearest first, so the peak price is always in the same place.
@@ -1178,23 +1180,22 @@ function quotes(s,now=new Date()){
  if(!kinds.length)return [{why:s.c.length||s.teslaOnly?'No plug recorded here that fits this car.':'Plug not recorded.',nofit:true}];
  const both=kinds.length>1,need=v.battery*(session.to-session.from)/100;
  const out=kinds.map(([kind,kw])=>{
-  const kwh=kind==='AC'?need/AC_KEPT:need,mins=chargeMins(session.car,kind,kw,session.from,session.to),o={kind,kw,kwh,mins,notes:[]};
+  const kwh=kind==='AC'?need/AC_KEPT:need,mins=chargeMins(session.car,kind,kw,session.from,session.to),o={kind,kw,kwh,mins};
   // Some Jolt sites are listed without an operator; seven free kWh a day is Jolt's own offer.
-  const jolt=s.op==='JOLT'||/\bjolt\b/i.test(s.cost)||listedPrice(s.cost).freeKwh===7;if(jolt&&s.op!=='JOLT')o.notes.push('Priced as a Jolt charger.');
+  const jolt=s.op==='JOLT'||/\bjolt\b/i.test(s.cost)||listedPrice(s.cost).freeKwh===7;o.jolt=jolt;
   let r,L;
   if(mine&&(!mine.plug||!kind||mine.plug===kind)&&(mine.plug||!both||kind==='DC')){
-   o.mine=mine;L={fee:mine.fee||0,min:0,perMin:0,freeKwh:0,notes:[]};
+   o.mine=mine;L={fee:mine.fee||0,min:0,perMin:0,freeKwh:0};
    if(mine.p2==null)r={lo:mine.p,hi:mine.p};else{const m=localMinutes(s,now);r=m==null?{lo:Math.min(mine.p,mine.p2),hi:Math.max(mine.p,mine.p2),timed:true}:{lo:inWin(m,mine.f,mine.t)?mine.p2:mine.p,now:true};if(m!=null)r.hi=r.lo}
   }else{
    L=listedPrice(s.cost);
-   if(L.free)return {...o,lo:0,hi:0,free:true,notes:L.notes};
+   if(L.free)return {...o,lo:0,hi:0,free:true};
    // Tesla charges other cars more, so a price that doesn't say who it is for can't be trusted here.
    if(s.op==='Tesla'&&L.groups&&!L.nonTesla)return {...o,why:'The listed price may be for Tesla cars only.'};
    const g=L.groups?.find(g=>g.name===kind)||(L.groups?.length===1&&(!L.groups[0].name||!kind)&&(!both||kind==='DC')?L.groups[0]:null);
    if(!g&&!(jolt&&!L.groups))return {...o,why:L.why||(kind?`No ${kind} price listed.`:'The price depends on the plug, which isn’t recorded.')};
    r=g?rateFor(g,s,now):null;
    if(g&&!r)return {...o,why:'No price is listed for this time of day.'};
-   if(r&&L.range)o.notes.push('Listed as a range.');
    if(r&&memberSite(s)){const f=1-session.disc/100;r={...r,lo:r.lo*f,hi:r.hi*f};o.disc=true}
   }
   let billed=kwh,fee=L.fee||0;
@@ -1203,8 +1204,7 @@ function quotes(s,now=new Date()){
   else if(L.freeKwh)billed=Math.max(0,kwh-L.freeKwh),o.freeKwh=Math.min(kwh,L.freeKwh);
   if(L.perMin&&mins==null)return {...o,why:'Charged by the minute, and the speed isn’t recorded.'};
   const sum=p=>Math.max(L.min||0,billed*p+(L.perMin?L.perMin*mins:0))+fee;
-  if(r.timed)o.notes.push('Price depends on the time of day.');
-  return {...o,lo:sum(r.lo),hi:sum(r.hi),rate:r,fee,perMin:L.perMin,billed,notes:[...o.notes,...(L.notes||[])]};
+  return {...o,lo:sum(r.lo),hi:sum(r.hi),rate:r,fee,perMin:L.perMin,billed};
  });
  const priced=out.filter(o=>o.hi!=null).sort((a,b)=>a.hi-b.hi||(a.mins??1e9)-(b.mins??1e9));
  // Leave out a way that is both dearer (or the same) and slower.
@@ -1221,10 +1221,10 @@ function quoteHtml(s,best){
   const tot=o.free?'Free':o.hi-o.lo<.005?dollars(o.hi):`${dollars(o.lo)} to ${dollars(o.hi)}`,bits=[];
   if(!o.free){
    if(o.billed>0)bits.push(`${o.billed.toFixed(1)} kWh at ${o.rate.hi-o.rate.lo<1e-6?cents(o.rate.hi):`${cents(o.rate.lo)} to ${cents(o.rate.hi)}`}${o.rate.now?' now':''}`);
-   if(o.freeKwh)bits.push(`${+o.freeKwh.toFixed(1)} kWh free`);if(o.perMin)bits.push(`${cents(o.perMin)} a minute`);if(o.fee)bits.push(`${dollars(o.fee)} fee`);if(o.disc)bits.push(`${+session.disc}% member discount taken off`)}
-  const src=o.mine?`Your price, saved ${new Date(o.mine.u).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}.`:(o.free?'Listed as free, so check before you go.':'Listed price, so check it in the app.')+(s.verT&&Date.now()-s.verT>365*864e5?` Listing last checked ${new Date(s.verT).toLocaleDateString('en-AU',{month:'long',year:'numeric'})}.`:'');
-  return `<div class="qmain">${i===0&&best?'<span class="qbest">Cheapest</span>':''}<b>${tot}</b><span>${time}</span></div><div class="small">${esc([plug,...bits].filter(Boolean).join(' · '))}</div><div class="small">${esc([src,...o.notes].join(' '))}</div>`};
- return `<div class="quote${Q[0].hi==null?' none':''}"><div class="small">${esc(vTitle(session.car))}, ${session.from}% to ${session.to}%</div>${Q.map((o,i)=>`<div class="qopt">${line(o,i)}</div>`).join('')}${btn}</div>`;
+   if(o.freeKwh)bits.push(`${+o.freeKwh.toFixed(1)} kWh free`);if(o.perMin)bits.push(`${cents(o.perMin)} a minute`);if(o.fee)bits.push(`${dollars(o.fee)} ${o.jolt?'Jolt ':''}fee`);if(o.disc)bits.push(`${+session.disc}% member discount`)}
+  if(o.mine)bits.push(`your price, saved ${new Date(o.mine.u).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'})}`);
+  return `<div class="qmain">${i===0&&best?'<span class="qbest">Cheapest</span>':''}<b>${tot}</b><span>${time}</span></div><div class="small">${esc([plug,...bits].filter(Boolean).join(' · '))}</div>`};
+ return `<div class="quote${Q[0].hi==null?' none':''}"><div class="qtop"><span class="small">${esc(vTitle(session.car))}, ${session.from}% to ${session.to}%</span>${btn}</div>${Q.map((o,i)=>`<div class="qopt">${line(o,i)}</div>`).join('')}</div>`;
 }
 /* ---------- charge settings ---------- */
 function refreshCosts(){if(!stations.length)return;current=filtered();renderList();}
@@ -1341,8 +1341,7 @@ function filtered(){
 function card(s,i){
  const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity;
  const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
- const v=verifiedLabel(s);
- return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${v?`<p class="small">${s.src==='mine'?'Added by you':s.src==='hand'?'Added by hand':s.src==='net'?v.replace(/^(Last )?[Vv]erified/,'Seen')+' in the network’s own listing':v+' on '+(s.src==='osm'?'OpenStreetMap':'Open Charge Map')}</p>`:''}<p class="note">${APPS[s.op]?`For live plug status, check the ${esc(APPS[s.op].n)} app.`:"Live plug status isn't available here. Check the operator's app."}</p>${actions(s,`<button data-map="${esc(s.id)}">Show on map</button>`)}</article>`;
+ return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,`<button data-map="${esc(s.id)}">Show on map</button>`)}</article>`;
 }
 function renderList(){
  const cheap=$('sort').value==='cheap';
