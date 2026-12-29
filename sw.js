@@ -1,6 +1,6 @@
 // EV Charge Finder Australia - service worker (V5)
 // Bump VERSION on every release so installed apps pick up the new files.
-const VERSION = 'ev-charge-finder-v5.7.2';
+const VERSION = 'ev-charge-finder-v5.8.0';
 const SHELL = [
   './',
   './index.html',
