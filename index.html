@@ -721,6 +721,15 @@ a{color:var(--green)}
 .vcard{border-top:3px solid var(--orange)}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.chip{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:13px;flex:1 1 40%}.chip b{display:block;font-size:17px}
 .chip:nth-child(1) b{color:var(--green)}.chip:nth-child(2) b{color:var(--purple)}.chip:nth-child(3) b{color:var(--blue)}.chip:nth-child(4) b{color:var(--orange)}.chip:nth-child(5) b{color:var(--pink)}
 @media(min-width:800px){.map{height:60vh}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+.cost{margin:9px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);overflow-wrap:anywhere}
+.cost .flat{margin-right:16px;white-space:nowrap}.cost .flat b{font-size:20px}
+.cost table{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;margin:0 0 4px}
+.cost th,.cost td{padding:6px 4px;text-align:center;border-radius:7px;vertical-align:top}
+.cost th{font-size:13px}.cost th small{display:block;font-weight:400;font-size:12px;color:var(--ink);margin-top:2px}
+.cost tr>td:first-child:empty,.cost th[scope=row]{width:38px;vertical-align:middle}
+.cost td b{font-size:20px}.cost .pk{background:color-mix(in srgb,var(--orange) 20%,transparent)}.cost .sh{background:color-mix(in srgb,var(--blue) 18%,transparent)}.cost .op{background:color-mix(in srgb,var(--green) 18%,transparent)}
+.cost .now{box-shadow:inset 0 0 0 2px var(--ink)}.cost .tag{display:inline-block;background:var(--ink);color:var(--panel);border-radius:5px;padding:0 5px;font-size:11px}
+.cost details{margin-top:5px;font-size:12px;color:var(--muted)}.cost summary{cursor:pointer;padding:4px 0}
 @media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
 </head>
@@ -742,13 +751,33 @@ a{color:var(--green)}
 <input id="search" type="search" placeholder="Search suburb, postcode, station or operator…" aria-label="Search stations">
 <button class="primary" id="refresh">Refresh stations</button>
 <button id="favfilter" aria-pressed="false">★ Favourites</button>
+<button id="addOpen">＋ Add missing charger</button>
 </div>
+<form id="addForm" class="card hidden" autocomplete="off">
+<h2 id="addTitle">Add a missing charger</h2>
+<p class="muted">Set the place in one of three ways: type an address and tap Find, use your location, or tap the spot on the map.</p>
+<div class="grid">
+<div class="field" style="flex:2 1 240px"><label for="addAddr">Address</label><div class="row" style="flex-wrap:nowrap"><input id="addAddr" placeholder="e.g. 30 Main Street, Henley Beach" style="flex:1;min-width:0"><button type="button" id="addFind">Find</button></div></div>
+<div class="field"><label for="addHere">Or</label><button type="button" id="addHere">◎ Use my location</button></div>
+</div>
+<div class="status" id="addPlace" role="status" aria-live="polite">No place set yet.</div>
+<div class="grid">
+<div class="field"><label for="addName">Name</label><input id="addName" maxlength="80" placeholder="e.g. Jolt, Main Street"></div>
+<div class="field"><label for="addOp">Network</label><input id="addOp" maxlength="60" list="addOps" placeholder="e.g. JOLT"><datalist id="addOps"></datalist></div>
+<div class="field"><label for="addPlug">Plug</label><select id="addPlug"><option value="">Not sure</option><option value="ccs">CCS2 (DC)</option><option value="both">CCS2 and CHAdeMO (DC)</option><option value="type2">Type 2 (AC)</option></select></div>
+<div class="field"><label for="addKw">Speed (kW), if known</label><input id="addKw" type="number" inputmode="decimal" min="0" max="1000" step="any"></div>
+<div class="field"><label for="addCost">Price, if known</label><input id="addCost" maxlength="120" placeholder="e.g. $0.55/kWh"></div>
+<div class="field"><label for="addNote">Note</label><input id="addNote" maxlength="200" placeholder="e.g. behind the library"></div>
+</div>
+<div class="row" style="margin-top:12px"><button type="submit" class="primary" id="addSave">Save charger</button><button type="button" id="addCancel">Cancel</button></div>
+<p class="note">Saved in this browser only, and included in “Back up”. To share it with every driver, also <a href="https://openchargemap.org/site/poi/add" target="_blank" rel="noopener">add it to Open Charge Map ↗</a>.</p>
+</form>
 <div class="filters">
 <label>Speed<select id="speed"><option value="all">All speeds</option><option value="ac">AC / destination</option><option value="dc">DC 50+ kW</option><option value="rapid">Rapid 150+ kW</option><option value="ultra">Ultra 250+ kW</option><option value="unknown">Speed not recorded</option></select></label>
 <label>Plug<select id="plug"><option value="all">Any plug</option><option value="mine">Fits my cars (CCS2 / Type 2)</option><option value="ccs2">CCS2 (DC)</option><option value="type2">Type 2 (AC)</option><option value="chademo">CHAdeMO</option></select></label>
 <label>Price<select id="price"><option value="all">Any price</option><option value="free">Free only</option><option value="priced">Price listed</option></select></label>
 <label>Operator<select id="operator"><option value="all">All networks</option></select></label>
-<label>Radius<select id="radius"><option value="all">Australia-wide data</option><option value="10">Within 10 km of me</option><option value="25">Within 25 km of me</option><option value="50">Within 50 km of me</option><option value="100">Within 100 km of me</option></select></label>
+<label>Distance from me<select id="radius"><option value="10" selected>Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option><option value="all">All of Australia</option></select></label>
 <label>Sort<select id="sort"><option value="dist">Nearest first</option><option value="power">Fastest first</option><option value="name">Name A–Z</option><option value="verified">Recently verified</option></select></label>
 <div style="display:flex;flex-direction:column;gap:0">
 <label class="check"><input type="checkbox" id="hideDown" checked> Hide reported not-operational</label>
@@ -842,7 +871,7 @@ a{color:var(--green)}
 <div id="cacheInfo" class="status"></div>
 <div class="row"><label class="check"><input type="checkbox" id="useOsm"> Include chargers from OpenStreetMap (fills gaps such as Exploren sites)</label></div>
 <div class="row" style="align-items:center"><div class="field" style="max-width:240px"><label for="theme">Colour theme</label><select id="theme"><option value="dark">Colourful dark</option><option value="light">Light</option></select></div><label class="check"><input type="checkbox" id="darkTiles"> Dark map style</label></div>
-<div class="row"><button id="exportData">Back up favourites &amp; vehicles</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
+<div class="row"><button id="exportData">Back up favourites, vehicles &amp; my chargers</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
 <p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use the Live status tab for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
 <p class="small">Version <span id="ver"></span></p>
 </details>
@@ -861,13 +890,13 @@ a{color:var(--green)}
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.2.1';
+const APP_VERSION='5.4.0';
 const $=id=>document.getElementById(id);
-const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs'};
+const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine'};
 const PAGE=60;
 let stations=[],me=null,onlyFaves=false,shown=PAGE,dataTime=0;
 const favs=new Set(JSON.parse(localStorage.getItem(LS.favs)||'[]'));
-const prefs=Object.assign({darkTiles:true,osm:true,theme:'dark'},JSON.parse(localStorage.getItem(LS.prefs)||'{}'));
+const prefs=Object.assign({darkTiles:true,osm:true,theme:'dark',radius:'10'},JSON.parse(localStorage.getItem(LS.prefs)||'{}'));
 $('ver').textContent=APP_VERSION;
 
 /* ---------- helpers ---------- */
@@ -928,16 +957,100 @@ function statusLabel(s){return s.ok===true?'Reported operational':s.ok===false?(
 function verifiedLabel(s){if(!s.verT)return '';const days=Math.round((Date.now()-s.verT)/864e5);return days<1?'Verified today':days<60?`Verified ${days} days ago`:`Last verified ${new Date(s.verT).toLocaleDateString('en-AU',{month:'short',year:'numeric'})}`}
 function plugsText(s){const m={};s.c.forEach(c=>{const k=(c.t||'Unknown plug')+(c.kw?` ${c.kw} kW`:'');m[k]=(m[k]||0)+(c.q||1)});return Object.entries(m).map(([k,n])=>n>1?`${n}× ${k}`:k).join(', ')||'Plug type not supplied'}
 function gmaps(lat,lon){return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`}
-function detailsLink(s){return s.src==='net'?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`:s.src==='osm'?`https://www.openstreetmap.org/${s.osmType}/${s.osmId}`:`https://openchargemap.org/site/poi/details/${encodeURIComponent(s.id)}`}
-function srcPill(s){return (s.teslaOnly?'<span class="pill warn">Listed as Tesla cars only</span>':'')+(s.src==='osm'?'<span class="pill src">OpenStreetMap</span>':s.src==='net'?'<span class="pill src">Listed by network</span>':'')}
+function detailsLink(s){return ['net','hand','mine'].includes(s.src)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`:s.src==='osm'?`https://www.openstreetmap.org/${s.osmType}/${s.osmId}`:`https://openchargemap.org/site/poi/details/${encodeURIComponent(s.id)}`}
+function srcPill(s){return (s.src==='mine'?'<span class="pill src">Added by you</span>':s.src==='hand'?'<span class="pill src">Added by hand</span>':'')+(s.teslaOnly?'<span class="pill warn">Listed as Tesla cars only</span>':'')+(s.src==='osm'?'<span class="pill src">OpenStreetMap</span>':s.src==='net'?'<span class="pill src">Listed by network</span>':'')}
 function byId(id){return stations.find(s=>String(s.id)===String(id))}
+
+/* ---------- prices: lay out peak / off-peak only when every word of the record is understood ---------- */
+// Returns {groups:[{name,rates:[{price,win:[[from,to]],other,days}]}],notes} (price in $/kWh, times in minutes), or null.
+function parseTariff(cost){
+ let t=String(cost||'').replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/^payment required\s*/i,'').trim();
+ if(!/kwh/i.test(t)||/\+|\/ ?min|per min/i.test(t.replace(/congestion fee up to \$[\d.]+\/min/i,'')))return null;
+ const notes=[];
+ const take=(re,f)=>{t=t.replace(re,(...m)=>{notes.push(f(m));return ' '})};
+ take(/free first hour,? then/i,()=>'First hour free');
+ take(/\(?min(?:imum)? (?:cost|fee)(?: of|:)? ?(\$[\d.]+)(?: per session)?( applies after first hour)?\)?/i,m=>`Minimum $${(+m[1].slice(1)).toFixed(2)}${m[2]?' after the first hour':' per session'}`);
+ take(/;? ?congestion fee up to (\$[\d.]+)\/min/i,m=>`Congestion fee up to ${m[1]} a minute`);
+ take(/^non-tesla:/i,()=>'Price for cars other than Tesla');
+ take(/\((?:[\w.]+(?: app)?), (\d{1,2} \w{3} \d{4})\)/i,m=>`Price recorded ${m[1]}`);
+ const parts=[];const label=[...t.matchAll(/(?:^|[,;.] ?)(DC|AC)(?: charging)?(?: is)?:? /g)];
+ if(label.length){if(label[0].index>0)return null;label.forEach((m,i)=>parts.push([m[1],t.slice(m.index+m[0].length,label[i+1]?.index)]))}else parts.push(['',t]);
+ const groups=[];
+ for(const [name,txt] of parts){const g=parseRates(txt);if(!g||groups.some(x=>x.name===name))return null;groups.push({name,rates:g})}
+ return {groups,notes};
+}
+function clock(h,m,ap){h=+h;m=+(m||0);if(m>59)return null;if(ap){if(h<1||h>12)return null;return (h%12+(ap==='pm'?12:0))*60+m}return h>24?null:h*60+m}
+function parseRates(txt){
+ const P=/(?:aud ?|\$ ?)?(\d+(?:\.\d+)?) ?(c(?:ents?)?\b)? ?(?:aud?\b)? ?(?:(?:\/|per )? ?kwh\b)?/iy,
+  W=/(\d{1,2})(?::?(\d\d))? ?(am|pm)? ?(?:-|to) ?(\d{1,2})(?::?(\d\d))? ?(am|pm)?(?![\d.])/iy,
+  O=/(?:at )?(?:all )?other times/iy,D=/monday (?:to|-) friday/iy,F=/(?:evening peak|off-?peak|peak|standard|and then|then|and|from|at|[\s,;.()&\/@])+/iy;
+ const rates=[];let i=0;
+ while(i<txt.length){
+  let m;const at=re=>{re.lastIndex=i;return m=re.exec(txt)};
+  if(at(F)){i+=m[0].length;continue}
+  const cur=rates[rates.length-1];
+  if(at(W)&&(m[3]||m[6]||(m[2]&&m[5]))){
+   if(!cur)return null;let a=m[3]?.toLowerCase(),b=m[6]?.toLowerCase();
+   if(a&&!b)return null;if(!a&&b)a=(+m[1]%12)*60+ +(m[2]||0)<(+m[4]%12)*60+ +(m[5]||0)?b:b==='pm'?'am':'pm';
+   const f=clock(m[1],m[2],a),u=clock(m[4],m[5],b);if(f==null||u==null||f%1440===u%1440)return null;
+   cur.win.push([f%1440,u%1440]);i+=m[0].length;continue}
+  if(at(O)){if(!cur||cur.win.length||cur.other)return null;cur.other=true;i+=m[0].length;continue}
+  if(at(D)){if(!cur||!cur.win.length)return null;cur.days=true;i+=m[0].length;continue}
+  if(at(P)&&(/[$c]|kwh|aud/i.test(m[0]))){const c=!!m[2],p=+m[1];if((c&&p<1)||(!c&&p>3)||(c&&p>300))return null;rates.push({price:c?p/100:p,win:[],other:false,days:false});i+=m[0].length;continue}
+  return null;
+ }
+ // Every rate needs its own times, only one can be "other times", and no two may overlap.
+ if(rates.length<2||rates.some(r=>!r.win.length&&!r.other)||rates.filter(r=>r.other).length>1)return null;
+ if(rates.some(r=>r.days)&&!rates.some(r=>r.other))return null;
+ const day=new Uint8Array(1440);
+ for(const r of rates)for(const [f,u] of r.win)for(let k=f;k!==u;k=(k+1)%1440){if(day[k])return null;day[k]=1}
+ if(new Set(rates.map(r=>r.price)).size!==rates.length)return null;
+ const left=day.indexOf(0)>=0;if(left&&!rates.some(r=>r.other))rates.gap=true;
+ return rates;
+}
+// One price per kWh and nothing else, or one for DC and one for AC.
+function parseFlat(cost){
+ const t=String(cost||'').replace(/^payment required\s*/i,'').replace(/ ?\(?at all times\)?\.?$/i,'').trim();
+ const one=x=>{const m=x.match(/^(?:aud ?|\$ ?)?(\d+(?:\.\d+)?) ?(c(?:ents?)?\b)? ?(?:aud?\b)? ?(?:\/|per) ?kwh(?: energy consumed)?\.?$/i);if(!m)return null;const p=m[2]?+m[1]/100:+m[1];return (m[2]&&+m[1]<1)||p>3?null:p};
+ const p=one(t);if(p!=null)return [['',p]];
+ const m=t.match(/^(.+?kwh) (?:fast )?DC, (.+?kwh) (?:slow )?AC\.?$/i);if(m){const a=one(m[1]),b=one(m[2]);if(a!=null&&b!=null)return [['DC',a],['AC',b]]}
+ return null;
+}
+const fmtPrice=p=>p===0?'Free':p<1?`${+(p*100).toFixed(1)}c`:`$${p.toFixed(2)}`;
+const fmtTime=m=>{m%=1440;const h=Math.floor(m/60),x=m%60;return m===0?'midnight':m===720?'noon':`${h%12||12}${x?':'+String(x).padStart(2,'0'):''}${h<12?'am':'pm'}`};
+const ZONES={NSW:'Australia/Sydney',ACT:'Australia/Sydney',VIC:'Australia/Melbourne',TAS:'Australia/Hobart',QLD:'Australia/Brisbane',SA:'Australia/Adelaide',NT:'Australia/Darwin',WA:'Australia/Perth'};
+// Minutes since midnight at the charger, or null when its time zone is unsure (no state, or places near a border that keep another state's time).
+function localMinutes(s,now=new Date()){
+ const z=ZONES[s.st];if(!z||(s.st==='NSW'&&s.lon<142.5)||(s.st==='WA'&&s.lon>125))return null;
+ try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-AU',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));return +p.hour*60+ +p.minute}catch{return null}
+}
+function rateNow(rates,mins){if(mins==null||rates.some(r=>r.days))return null;
+ return rates.find(r=>r.win.some(([f,u])=>f<u?mins>=f&&mins<u:mins>=f||mins<u))||rates.find(r=>r.other)||null}
+function costHtml(s,now){
+ if(!s.cost)return '';
+ const flat=parseFlat(s.cost);
+ if(flat)return `<div class="cost">${flat.map(([n,p])=>`<span class="flat">${n?n+' ':''}<b>${fmtPrice(p)}</b>${p?' per kWh':''}</span>`).join('')}</div>`;
+ const t=parseTariff(s.cost);
+ if(!t)return `<div class="cost"><span class="small">Cost (as recorded)</span><div>${esc(s.cost)}</div></div>`;
+ const when=r=>r.other?'all other times':r.win.map(([f,u])=>`${fmtTime(f)} to ${fmtTime(u)}`).join(', ')+(r.days?', Mon to Fri':'');
+ const mins=localMinutes(s,now),key=g=>g.rates.map(when).join('|');
+ // Dearest first, so the peak price is always in the same place.
+ t.groups.forEach(g=>{const gap=g.rates.gap;g.rates=g.rates.slice().sort((a,b)=>b.price-a.price);g.rates.gap=gap});
+ const same=t.groups.every(g=>key(g)===key(t.groups[0])),tables=same?[t.groups]:t.groups.map(g=>[g]);
+ const name=(i,n)=>i===0?'Peak':i===n-1?'Off-peak':'Shoulder',cls=(i,n)=>i===0?'pk':i===n-1?'op':'sh';
+ let any=false;
+ const html=tables.map(gs=>{const R=gs[0].rates,n=R.length;const live=rateNow(R,mins),li=live?R.indexOf(live):-1;if(li>=0)any=true;const named=gs.some(g=>g.name);
+  return `<table><thead><tr>${named?'<td></td>':''}${R.map((r,i)=>`<th scope="col" class="${cls(i,n)}${i===li?' now':''}">${name(i,n)}${i===li?' <span class="tag">Now</span>':''}<small>${when(r)}</small></th>`).join('')}</tr></thead><tbody>${gs.map(g=>`<tr>${named?`<th scope="row">${g.name}</th>`:''}${g.rates.map((r,i)=>`<td class="${cls(i,n)}${i===li?' now':''}"><b>${fmtPrice(r.price)}</b></td>`).join('')}</tr>`).join('')}</tbody></table>`}).join('');
+ const notes=t.notes.slice();if(t.groups.some(g=>g.rates.gap))notes.push('No price recorded for other times');
+ return `<div class="cost">${html}<div class="small">Price per kWh${any?', in the charger’s local time':''}.${notes.length?' '+notes.map(esc).join('. ')+'.':''}</div><details><summary>Original wording</summary>${esc(s.cost)}</details></div>`;
+}
 
 /* ---------- location ---------- */
 let locPromise=null;
 function getLocation(){
  if(me)return Promise.resolve(me);
  if(!navigator.geolocation)return Promise.reject(Error('Location is unavailable in this browser.'));
- return locPromise||(locPromise=new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];locPromise=null;showMe();res(me)},e=>{locPromise=null;rej(Error(e.code===1?'Location permission was declined. Allow it in your browser settings.':'Could not get your location.'))},{enableHighAccuracy:true,timeout:15000,maximumAge:120000})));
+ return locPromise||(locPromise=new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];meAt=Date.now();locNote='';if(stations.length){current=filtered();renderList()}locPromise=null;showMe();res(me)},e=>{locPromise=null;rej(Error(e.code===1?'Location permission was declined. Allow it in your browser settings.':'Could not get your location.'))},{enableHighAccuracy:true,timeout:15000,maximumAge:120000})));
 }
 
 /* ---------- map ---------- */
@@ -948,14 +1061,31 @@ function initMap(){
  map=L.map('map',{preferCanvas:true,worldCopyJump:false}).setView([-28.5,134],4);
  tileLayer().addTo(map);
  markerLayer=L.layerGroup().addTo(map);
+ map.on('click',e=>{if(adding)setPlace(e.latlng.lat,e.latlng.lng)});
  map.on('moveend',()=>{if($('inView').checked){shown=PAGE;renderList()}});
 }
 function showMe(){if(!map||!me)return;if(meMarker)meMarker.setLatLng(me);else meMarker=L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#2d8cff',fillOpacity:1}).addTo(map).bindTooltip('You are here')}
 function popupHtml(s){
  const d=me?` · ${fmtKm(km(me,[s.lat,s.lon]))} away`:'';
- return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${s.cost?`<div class="small">Cost: ${esc(s.cost)}</div>`:''}<div>${actions(s)}</div>`;
+ return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${costHtml(s)}<div>${actions(s)}</div>`;
 }
-function actions(s,extra=''){return `<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a>${extra}`}
+// Networks' own apps. None documents a link to one exact station, so this opens the app's store page (which shows "Open" once
+// installed) and copies the station's address to paste into the app's search. On a computer it opens the network's website.
+const APPS={
+ 'Chargefox':{n:'Chargefox',ios:'1293614477',and:'com.chargefox.android',web:'https://www.chargefox.com/drivers/'},
+ 'Evie Networks':{n:'Evie',ios:'6447230221',and:'com.goevie.goevie_app',web:'https://evie.com.au/find-a-charger/'},
+ 'JOLT':{n:'JOLT',ios:'1536466079',and:'com.joltcharge.mobile',web:'https://joltcharge.com/au/find-a-charger/'},
+ 'bp pulse':{n:'bp pulse',ios:'1637565003',and:'com.bp.mobile.bppulse.aus',web:'https://www.bp.com/en_au/australia/home/products-services/bppulse/faqs.html'},
+ 'Ampol AmpCharge':{n:'AmpCharge',ios:'1630311951',and:'au.com.ampol.ampcharge',web:'https://ampcharge.ampol.com.au/app'},
+ 'Tesla':{n:'Tesla',ios:'582007913',and:'com.teslamotors.tesla',web:'https://www.tesla.com/en_au/support/charging/supercharging-other-evs'},
+ 'NRMA':{n:'My NRMA',ios:'343747162',and:'com.nrma',web:'https://www.mynrma.com.au/electric-vehicles/charging/how-to-use'},
+ 'Exploren':{n:'Exploren',ios:'1561000164',and:'au.com.exploren.cp.app',web:'https://exploren.com.au/find-a-charger/'},
+ 'Wevolt':{n:'Wevolt',ios:'6446931550',and:'com.wevolt.wevolt'}};
+const PHONE=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'ios':/android/i.test(navigator.userAgent)?'and':'';
+function appLink(s){const a=APPS[s.op];if(!a)return null;const ios=`https://apps.apple.com/au/app/id${a.ios}`,play=a.and&&`https://play.google.com/store/apps/details?id=${a.and}`;
+ const url=PHONE==='ios'?ios:PHONE==='and'?play||a.web:a.web||play;return {url,label:PHONE&&(PHONE==='ios'||a.and)?`Open ${a.n} app`:`${a.n} ${a.web?'website':'app'}`,copy:[s.addr,s.town,s.st].filter(Boolean).join(', ')}}
+function appButton(s){const a=appLink(s);return a?`<a class="btn primary" data-app="${esc(a.copy)}" href="${esc(a.url)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">${esc(a.label)} ↗</a>`:''}
+function actions(s,extra=''){return appButton(s)+`<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a>${s.src==='mine'?`<button data-edit="${esc(s.id)}">Edit</button><button data-remove="${esc(s.id)}">Remove</button>`:''}${extra}`}
 function renderMap(list){
  if(!map)return;markerLayer.clearLayers();markerById.clear();
  for(const s of list){const m=L.circleMarker([s.lat,s.lon],{radius:s.kw>=50?7:5,weight:s.price==='free'?3:1,color:s.price==='free'?'#fbbf24':'#0d1326',fillColor:colour(s),fillOpacity:.9});m.bindPopup(()=>popupHtml(s),{maxWidth:280});m.addTo(markerLayer);markerById.set(String(s.id),m)}
@@ -967,10 +1097,35 @@ function focusStation(id){
  $('map').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
+/* ---------- radius: limits the list only, never the map ---------- */
+let locNote='',mapTouched=false,meAt=0;
+function radiusKm(){
+ const r=$('radius').value;
+ return r==='all'||!me||onlyFaves||$('inView').checked||$('search').value.trim()?0:Number(r);
+}
+function zoomRadius(){
+ const r=$('radius').value;if(r==='all'||!me||!map)return;
+ if(!map.getSize().x){zoomWaiting=true;return}
+ zoomWaiting=false;map.fitBounds(L.latLng(me).toBounds(Number(r)*2000));
+}
+let zoomWaiting=false;
+async function locateForRadius(){
+ if($('radius').value==='all')return;
+ if(!me){locNote='Finding your location…';if(stations.length)renderList();
+  try{await getLocation();locNote=''}catch(e){locNote='Showing all of Australia because your location isn’t available. Allow location for this site, then tap “Near me”.'}}
+ if(stations.length)render();
+}
+// Coming back to the app after driving somewhere: refresh the position and the list, leave the map where it is.
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||!me||Date.now()-meAt<3*60e3)return;
+ const old=me;me=null;const p=getLocation();me=old;
+ p.catch(()=>{});
+});
+
 /* ---------- filtering & list ---------- */
 let current=[],noSpeed=0;
 function filtered(){
- const q=$('search').value.trim().toLowerCase(),sp=$('speed').value,pl=$('plug').value,pr=$('price').value,op=$('operator').value,rad=$('radius').value,hideDown=$('hideDown').checked;
+ const q=$('search').value.trim().toLowerCase(),sp=$('speed').value,pl=$('plug').value,pr=$('price').value,op=$('operator').value,rad=radiusKm(),hideDown=$('hideDown').checked;
  const words=q.split(/\s+/).filter(Boolean);
  const out=[];noSpeed=0;
  for(const s of stations){
@@ -981,8 +1136,7 @@ function filtered(){
   if(pr==='priced'&&!(s.price==='paid'||s.price==='free'||s.price==='cond'))continue;
   if(op!=='all'&&s.op!==op)continue;
   s.d=me?km(me,[s.lat,s.lon]):null;
-  if(rad!=='all'&&me&&s.d>Number(rad))continue; // V4 hid everything when location was unknown
-  if(!speedOk(s,sp)){if(!s.kw&&sp!=='unknown'&&(!s.c.length||plugOk(s,pl)))noSpeed++;continue}
+  if(!speedOk(s,sp)){if((!rad||s.d<=rad)&&!s.kw&&sp!=='unknown'&&(!s.c.length||plugOk(s,pl)))noSpeed++;continue}
   if(!plugOk(s,pl))continue;
   out.push(s);
  }
@@ -993,14 +1147,18 @@ function filtered(){
 function card(s){
  const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
  const v=verifiedLabel(s);
- return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${s.cost?`<p>Cost (as recorded): ${esc(s.cost)}</p>`:''}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${v?`<p class="small">${s.src==='net'?v.replace(/^(Last )?[Vv]erified/,'Seen')+' in the network’s own listing':v+' on '+(s.src==='osm'?'OpenStreetMap':'Open Charge Map')}</p>`:''}<p class="note">Live plug availability is not in this record. Confirm in the operator app.</p>${actions(s,`<button data-map="${esc(s.id)}">Show on map</button>`)}</article>`;
+ return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${v?`<p class="small">${s.src==='mine'?'Added by you':s.src==='hand'?'Added by hand':s.src==='net'?v.replace(/^(Last )?[Vv]erified/,'Seen')+' in the network’s own listing':v+' on '+(s.src==='osm'?'OpenStreetMap':'Open Charge Map')}</p>`:''}<p class="note">${APPS[s.op]?`For live plug status, check the ${esc(APPS[s.op].n)} app.`:"Live plug status isn't available here. Check the operator's app."}</p>${actions(s,`<button data-map="${esc(s.id)}">Show on map</button>`)}</article>`;
 }
 function renderList(){
- let list=current;
+ let list=current;const rad=radiusKm();if(rad)list=list.filter(s=>s.d<=rad);const inRad=list.length;
  if($('inView').checked&&map){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
  const page=list.slice(0,shown);
- $('results').innerHTML=page.map(card).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${stations.length?'No matching stations in the loaded data. Try changing the filters.':'No station data loaded yet. Tap “Refresh stations”.'}</div>`;
- if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleDateString('en-AU',{dateStyle:'medium'})}`:'';$('status').textContent=`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${age}${!me&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
+ $('results').innerHTML=page.map(card).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${rad&&current.length?widerHtml(rad):stations.length?'No matching stations in the loaded data. Try changing the filters.':'No station data loaded yet. Tap “Refresh stations”.'}</div>`;
+ if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleDateString('en-AU',{dateStyle:'medium'})}`:'';$('status').textContent=`${locNote?locNote+' · ':''}${rad?`${inRad.toLocaleString()} within ${rad} km of you · ${stations.length.toLocaleString()} in Australia`:`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations`}${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${age}${!me&&!locNote&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
+}
+function widerHtml(rad){
+ const near=Math.min(...current.map(s=>s.d)),next=[25,50,100].find(r=>r>rad&&near<=r);
+ return `<p>No matching chargers within ${rad} km of you. The nearest is ${fmtKm(near)} away.</p><button class="btn primary" data-radius="${next||'all'}">${next?`Show within ${next} km`:'Show all, nearest first'}</button>`;
 }
 function render(){current=filtered();shown=PAGE;renderMap(current);renderList()}
 
@@ -1034,7 +1192,7 @@ function sameSiteKm(a,b){
 }
 // Every source is merged into one list. A site found twice is shown once, with gaps filled from the second record.
 function rebuild(){
- const list=useOcm().raw.map(x=>derive({...x,src:'ocm'})),counts={osm:0,net:0};
+ const list=useOcm().raw.map(x=>derive({...x,src:'ocm'})),counts={osm:0,net:0,hand:0};
  const grid=new Map(),put=s=>{const k=Math.round(s.lat*500)+':'+Math.round(s.lon*500);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(s)};
  list.forEach(put);
  const add=o=>{
@@ -1043,14 +1201,19 @@ function rebuild(){
    const lim=sameSiteKm(s,o);if(!lim)continue;const d=km([s.lat,s.lon],[o.lat,o.lon]);
    const score=d+(s.op===o.op?0:1);if(d<lim&&score<best){best=score;hit=s}}
   if(!hit){list.push(o);put(o);counts[o.src]++;return}
+  if(o.t&&/^Charging station$/i.test(hit.t))hit.t=o.t;
   if(o.op&&(!hit.op||(KNOWN.has(o.op)&&!KNOWN.has(hit.op))))hit.op=o.op;
   if(!hit.c.length||(!hit.kw&&o.kw))hit.c=o.c.length?o.c:hit.c;
-  for(const k of ['n','cost','addr','town','st','pc'])if(!hit[k])hit[k]=o[k];
+  for(const k of ['n','cost','addr','acc','town','st','pc'])if(!hit[k])hit[k]=o[k];
   derive(hit);
   if(favs.has(String(o.id))&&!favs.has(String(hit.id))){favs.add(String(hit.id));localStorage.setItem(LS.favs,JSON.stringify([...favs]))}
  };
  if(prefs.osm)useOsmData().raw.forEach(x=>add(derive({...x})));
+ const blank={acc:'',cost:'',usage:'',ok:null,status:'',n:null,c:[]};
+ (bundle?.hand||[]).forEach(x=>add(derive({...blank,x:x.op,...x,src:'hand'})));
  (bundle?.net||[]).forEach(x=>add(derive({acc:'',x:x.op,cost:'',usage:'',ok:null,status:'',n:null,c:[],...x,src:'net'})));
+ // The driver's own chargers are always shown as entered, never merged away.
+ mine.forEach(m=>list.push(derive({...blank,...m,x:'',c:mineConns(m),src:'mine'})));
  osmExtra=counts.osm;netExtra=counts.net;
  stations=list.filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon)&&(s.lat||s.lon));
  dataTime=Math.max(useOcm().t,prefs.osm?useOsmData().t:0);
@@ -1068,6 +1231,42 @@ async function loadOcm(key){
  ocmRaw=(await r.json()).map(slim);ocmTime=Date.now();
  try{await idb.set('stations',{t:ocmTime,raw:ocmRaw})}catch(e){console.warn(e)}
 }
+/* ---------- chargers the driver adds ---------- */
+const cleanMine=m=>{const str=(v,n)=>String(v??'').slice(0,n),lat=+m?.lat,lon=+m?.lon;if(!m||!/^mine-\w+$/.test(m.id)||!inAus(lat,lon))return null;
+ return {id:m.id,t:str(m.t,80)||'Charging station',op:str(m.op,60),addr:str(m.addr,160),town:str(m.town,60),st:str(m.st,30),pc:str(m.pc,10),lat,lon,plug:/^(ccs|both|type2)$/.test(m.plug)?m.plug:'',kw:Math.min(1000,Math.max(0,+m.kw||0)),cost:str(m.cost,120),acc:str(m.acc,200)}};
+function inAus(lat,lon){return lat>-44.5&&lat<-9&&lon>112&&lon<154.5}
+function mineConns(m){const kw=+m.kw||0;return {ccs:[['CCS (Type 2)',30]],both:[['CCS (Type 2)',30],['CHAdeMO',30]],type2:[['Type 2 (Socket Only)',kw>7.4?20:10]]}[m.plug]?.map(([t,cur])=>({t,kw,cur,q:1}))||(kw?[{t:'',kw,cur:null,q:1}]:[])}
+let mine=[];try{mine=(JSON.parse(localStorage.getItem(LS.mine)||'[]')||[]).map(cleanMine).filter(Boolean)}catch{}
+let adding=null,addPin=null;
+function saveMine(){try{localStorage.setItem(LS.mine,JSON.stringify(mine));return true}catch{toast('This browser would not save the charger.');return false}}
+function setPlace(lat,lon,label){
+ if(!adding)return;if(!inAus(lat,lon)){toast('That place is outside Australia.');return}
+ adding.lat=+lat.toFixed(6);adding.lon=+lon.toFixed(6);adding.warned=false;
+ $('addPlace').textContent=`Place set: ${label||adding.lat+', '+adding.lon}. Tap the map to adjust it.`;
+ if(map){if(addPin)addPin.setLatLng([lat,lon]);else addPin=L.circleMarker([lat,lon],{radius:11,color:'#fff',weight:3,fillColor:'#f472b6',fillOpacity:1,interactive:false}).addTo(map);if(!map.getBounds().contains([lat,lon])||map.getZoom()<14)map.setView([lat,lon],16)}
+}
+function openAdd(m){
+ closeAdd();adding={id:m?.id||null,lat:null,lon:null,warned:false};
+ $('addTitle').textContent=m?'Edit your charger':'Add a missing charger';$('addPlace').textContent='No place set yet.';
+ for(const [id,k] of [['addAddr','addr'],['addName','t'],['addOp','op'],['addPlug','plug'],['addKw','kw'],['addCost','cost'],['addNote','acc']])$(id).value=m?.[k]||'';
+ $('addOps').innerHTML=[...KNOWN].sort().map(o=>`<option value="${esc(o)}">`).join('');
+ selectTab('find');$('addForm').classList.remove('hidden');if(m)setPlace(m.lat,m.lon,m.addr);$('addForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeAdd(){adding=null;$('addForm').classList.add('hidden');if(addPin){addPin.remove();addPin=null}}
+$('addOpen').onclick=()=>openAdd();$('addCancel').onclick=closeAdd;
+$('addFind').onclick=async()=>{const q=$('addAddr').value.trim();if(!q){toast('Type an address first.');return}$('addFind').disabled=true;
+ try{const p=await geocode(q);setPlace(p.lat,p.lon,p.name.split(',').slice(0,3).join(','))}catch(e){toast(e.message)}finally{$('addFind').disabled=false}};
+$('addAddr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addFind').click()}});
+$('addHere').onclick=async()=>{try{await getLocation();if(adding)setPlace(me[0],me[1],'your location')}catch(e){toast(e.message)}};
+$('addForm').onsubmit=e=>{e.preventDefault();if(!adding)return;
+ if(adding.lat==null){toast('Set the place first: find the address, use your location, or tap the map.');return}
+ const op=normOp($('addOp').value,''),m=cleanMine({id:adding.id||'mine-'+Date.now().toString(36),t:$('addName').value.trim()||(op?op+' charger':''),op,addr:$('addAddr').value.trim(),plug:$('addPlug').value,kw:$('addKw').value,cost:$('addCost').value.trim(),acc:$('addNote').value.trim(),lat:adding.lat,lon:adding.lon});
+ const near=stations.filter(s=>s.id!==m.id&&(!op||!s.op||s.op===op)&&km([s.lat,s.lon],[m.lat,m.lon])<.15)[0];
+ if(near&&!adding.warned){adding.warned=true;$('addPlace').textContent=`“${near.t}” is already listed ${fmtKm(km([near.lat,near.lon],[m.lat,m.lon]))} from here. Tap Save again to add yours anyway.`;return}
+ const i=mine.findIndex(x=>x.id===m.id),old=mine.slice();i<0?mine.push(m):mine[i]=m;
+ if(!saveMine()){mine=old;return}
+ closeAdd();rebuild();focusStation(m.id);toast('Charger saved in this browser.')};
+
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 async function loadOsm(){
  const q='[out:json][timeout:120];area["ISO3166-1"="AU"]["admin_level"="2"]->.a;(nwr["amenity"="charging_station"](area.a);nwr["man_made"="charge_point"](area.a););out center tags qt;';
@@ -1100,7 +1299,7 @@ async function load(){
 }
 async function cacheInfo(){
  const day=t=>t?' ('+new Date(t).toLocaleDateString('en-AU')+')':'';
- $('cacheInfo').textContent=stations.length?`${stations.length.toLocaleString()} stations: ${useOcm().raw.length.toLocaleString()} from Open Charge Map${day(useOcm().t)}, ${osmExtra.toLocaleString()} more from OpenStreetMap${prefs.osm?day(useOsmData().t):' (off)'}, ${netExtra.toLocaleString()} more from the networks' own listings${day(bundleTime)}.`:'No station data saved on this device yet.'}
+ $('cacheInfo').textContent=stations.length?`${stations.length.toLocaleString()} stations: ${useOcm().raw.length.toLocaleString()} from Open Charge Map${day(useOcm().t)}, ${osmExtra.toLocaleString()} more from OpenStreetMap${prefs.osm?day(useOsmData().t):' (off)'}, ${netExtra.toLocaleString()} more from the networks' own listings${day(bundleTime)}${mine.length?`, and ${mine.length} added by you`:''}.`:'No station data saved on this device yet.'}
 
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
@@ -1108,18 +1307,22 @@ function selectTab(id,focus){
  tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
  if(history.replaceState)history.replaceState(null,'','#'+id);
- setTimeout(()=>{if(id==='find'&&map)map.invalidateSize();if(id==='trip'&&tripMap)tripMap.invalidateSize()},50);
+ setTimeout(()=>{if(id==='find'&&map){map.invalidateSize();if(zoomWaiting)zoomRadius()}if(id==='trip'&&tripMap)tripMap.invalidateSize()},50);
 }
 tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t.dataset.tab);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();selectTab(tabs[(i+d+tabs.length)%tabs.length].dataset.tab,true)}}});
 
 /* ---------- global click handling (cards, popups, trip stops) ---------- */
 document.addEventListener('click',e=>{
+ const app=e.target.closest('a[data-app]');
+ if(app){const t=app.dataset.app;if(t)navigator.clipboard?.writeText(t).then(()=>toast(`Copied “${t}”. Paste it into the search there.`),()=>{});return}
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='more'){shown+=PAGE;renderList();return}
  if(b.dataset.fav){const id=String(b.dataset.fav);favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem(LS.favs,JSON.stringify([...favs]));
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(x=>{x.textContent=favs.has(id)?'★ Saved':'☆ Save';x.setAttribute('aria-pressed',favs.has(id))});
   if(onlyFaves)render();return}
  if(b.dataset.dir){const [a,c]=b.dataset.dir.split(',');window.open(gmaps(a,c),'_blank','noopener');return}
+ if(b.dataset.edit){const m=mine.find(x=>x.id===b.dataset.edit);if(m)openAdd(m);return}
+ if(b.dataset.remove){if(b.dataset.sure){mine=mine.filter(x=>x.id!==b.dataset.remove);saveMine();map?.closePopup();rebuild();toast('Charger removed.')}else{b.dataset.sure='1';b.textContent='Tap again to remove'}return}
  if(b.dataset.map){focusStation(b.dataset.map)}
 });
 
@@ -1128,17 +1331,19 @@ $('saveKey').onclick=()=>{localStorage.setItem(LS.key,$('apiKey').value.trim());
 $('refresh').onclick=load;
 $('search').addEventListener('input',debounce(render,200));
 ['speed','plug','price','operator','sort','hideDown'].forEach(id=>$(id).addEventListener('change',render));
-$('inView').addEventListener('change',()=>{shown=PAGE;renderList()});
+$('inView').addEventListener('change',()=>{current=filtered();shown=PAGE;renderList()});
+$('radius').value=prefs.radius;if(!$('radius').value)$('radius').value='10';
 $('radius').addEventListener('change',async()=>{
- if($('radius').value!=='all'&&!me){try{await getLocation()}catch(e){toast(e.message);$('radius').value='all'}}
- if($('radius').value!=='all'&&me&&map){map.fitBounds(L.latLng(me).toBounds(Number($('radius').value)*2000))}
- render();
+ prefs.radius=$('radius').value;savePrefs();locNote='';
+ await locateForRadius();zoomRadius();render();
 });
+$('results').addEventListener('click',e=>{const b=e.target.closest('[data-radius]');if(b){$('radius').value=b.dataset.radius;zoomRadius();render()}});
 $('favfilter').onclick=()=>{onlyFaves=!onlyFaves;$('favfilter').textContent=onlyFaves?'Show all stations':'★ Favourites';$('favfilter').setAttribute('aria-pressed',onlyFaves);render()};
 $('near').onclick=async()=>{
  selectTab('find');$('near').disabled=true;
+ const old=me;me=null;
  try{await getLocation();$('sort').value='dist';if(map)map.setView(me,12);render();toast('Sorted by distance from you.')}
- catch(e){toast(e.message)}finally{$('near').disabled=false}
+ catch(e){me=old;toast(e.message)}finally{$('near').disabled=false}
 };
 
 /* ---------- free tab ---------- */
@@ -1326,12 +1531,14 @@ $('theme').onchange=()=>{prefs.theme=$('theme').value;prefs.darkTiles=prefs.them
 $('useOsm').checked=prefs.osm;
 $('useOsm').onchange=()=>{prefs.osm=$('useOsm').checked;savePrefs();if(prefs.osm&&!useOsmData().raw.length)load();else rebuild()};
 $('clearCache').onclick=async()=>{await idb.del('stations');await idb.del('osm');ocmRaw=[];osmRaw=[];ocmTime=osmTime=0;rebuild();toast('Downloaded station data cleared. The built-in list stays.')};
-$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles,mine},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}render();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
+$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}for(const x of Array.isArray(j.mine)?j.mine:[]){const m=cleanMine(x);if(m){mine=mine.filter(y=>y.id!==m.id);mine.push(m)}}saveMine();rebuild();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
 
 /* ---------- start-up ---------- */
 initMap();renderVehicles();syncCost();
+if(map){['pointerdown','wheel'].forEach(t=>$('map').addEventListener(t,()=>{mapTouched=true},{passive:true}));map.on('popupopen',()=>{mapTouched=true})}
+locateForRadius().then(()=>{if(!mapTouched)zoomRadius()});
 const startTab=location.hash.slice(1);if(tabs.some(t=>t.dataset.tab===startTab))selectTab(startTab);
 (async()=>{
  // Bundled station file: works without an API key, and is kept on the device for offline use.
