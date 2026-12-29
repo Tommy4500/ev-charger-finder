@@ -73,7 +73,10 @@ for r in table('places', 'place', ['id', 'names', 'addresses', 'sources', 'taxon
 extra = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'extra_stations.json')
 today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
 hand = [x for x in (load(extra) if os.path.exists(extra) else []) if x.get('until', today) >= today]  # "until" is the last day of a temporary site
-b = {'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'ocm': ocm, 'osm': osm, 'net': net, 'hand': hand}
+# Prices checked by hand (known_prices.json, next to this script). The app puts them on the matching site, in place of the recorded price
+known = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'known_prices.json')
+prices = load(known) if os.path.exists(known) else []
+b = {'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'ocm': ocm, 'osm': osm, 'net': net, 'hand': hand, 'prices': prices}
 open(out, 'w', encoding='utf-8').write('/* Station data: Open Charge Map (CC BY 4.0); OpenStreetMap contributors (ODbL) and network listings via Overture Maps. Built by build_stations.py */\nwindow.EVCF_BUNDLE='
     + json.dumps(b, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/').replace('\u2028', ' ').replace('\u2029', ' ') + ';\n')
-print(len(ocm), 'OCM', len(osm), 'OSM', len(net), 'network', len(hand), 'by hand')
+print(len(ocm), 'OCM', len(osm), 'OSM', len(net), 'network', len(hand), 'by hand', len(prices), 'known prices')

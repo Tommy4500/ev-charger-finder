@@ -1,0 +1,25 @@
+[
+ {
+  "id": 517132,
+  "name": "Tesla Supercharger Glenelg",
+  "op": "Tesla",
+  "lat": -34.98098,
+  "lon": 138.51827,
+  "cost": "$0.55/kWh 8am-10pm, $0.49/kWh all other times",
+  "for": "non-tesla",
+  "kw": 80,
+  "source": "Reported by a driver",
+  "date": "2026-12-29"
+ },
+ {
+  "id": 516187,
+  "name": "RAA Charge Glenelg",
+  "op": "Chargefox",
+  "lat": -34.98366,
+  "lon": 138.52061,
+  "cost": "$0.75/kWh 5pm-10pm, $0.66/kWh all other times",
+  "for": "",
+  "source": "Reported by a driver, before the member discount",
+  "date": "2026-12-29"
+ }
+]
