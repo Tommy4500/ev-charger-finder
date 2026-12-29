@@ -738,6 +738,7 @@ a{color:var(--green)}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
 .slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.slim u{color:var(--green);white-space:nowrap}
+.mynote{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;margin:7px 0 0;padding:5px 9px;border-left:3px solid var(--amber);border-radius:6px;background:var(--panel2);color:var(--ink)}dialog textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;resize:vertical}
 #session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
 @media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
@@ -901,12 +902,18 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div id="cacheInfo" class="status"></div>
 <div class="row"><label class="check"><input type="checkbox" id="useOsm"> Include chargers from OpenStreetMap (fills gaps such as Exploren sites)</label></div>
 <div class="row" style="align-items:center"><div class="field" style="max-width:240px"><label for="theme">Colour theme</label><select id="theme"><option value="dark">Colourful dark</option><option value="light">Light</option></select></div><label class="check"><input type="checkbox" id="darkTiles"> Dark map style</label></div>
-<div class="row"><button id="exportData">Back up favourites, vehicles, my chargers &amp; prices</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
+<div class="row"><button id="exportData">Back up favourites, vehicles, my chargers, prices &amp; notes</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
 <p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use the Live status tab for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
 <p class="small">Version <span id="ver"></span></p>
 </details>
-<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
+<footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, notes, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
 </main>
+<dialog id="noteDlg" aria-labelledby="nTitle"><form id="noteForm">
+<h2 id="nTitle"></h2>
+<label class="check"><input type="checkbox" id="nByo"> Bring your own cable</label>
+<div class="field"><label for="nText">Your note</label><textarea id="nText" rows="3" maxlength="300" placeholder="e.g. behind the library, gate shuts at 9pm"></textarea></div>
+<div class="row" style="margin-top:12px"><button type="submit" class="primary">Save note</button><button type="button" id="nCancel">Cancel</button><button type="button" id="nRemove">Delete note</button></div>
+</form></dialog>
 <dialog id="priceDlg" aria-labelledby="pTitle"><form id="priceForm" novalidate>
 <h2 id="pTitle"></h2><p class="muted">Enter the price before any discount. Your price replaces the listed one.</p>
 <div class="field"><label for="pKwh">Price per kWh (cents)</label><input id="pKwh" type="number" inputmode="decimal" min="0" step="any"><span class="small" id="pEcho" aria-live="polite"></span></div>
@@ -934,9 +941,9 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.8.0';
+const APP_VERSION='5.9.0';
 const $=id=>document.getElementById(id);
-const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices'};
+const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes'};
 const PAGE=60;
 let stations=[],me=null,onlyFaves=false,shown=PAGE,dataTime=0;
 const favs=new Set(JSON.parse(localStorage.getItem(LS.favs)||'[]'));
@@ -1131,10 +1138,22 @@ function savePrices(){try{localStorage.setItem(LS.prices,JSON.stringify(prices))
 function mergePrices(list){for(const r of list||[]){const c=cleanPrice(r);if(c&&!(prices[c.id]?.u>=c.u))prices[c.id]=c}savePrices();linkPrices()}
 // A station's id can change when the list is updated, so a price also follows the same network's site within 100 m.
 let priceFor=new Map();
-function linkPrices(){priceFor=new Map();const ids=new Set(stations.map(s=>String(s.id)));
- for(const r of Object.values(prices)){if(r.del)continue;if(ids.has(r.id)){priceFor.set(r.id,r);continue}
+function linkTo(records){const out=new Map(),ids=new Set(stations.map(s=>String(s.id)));
+ for(const r of Object.values(records)){if(r.del)continue;if(ids.has(r.id)){out.set(r.id,r);continue}
   let hit=null,best=.1;for(const s of stations){if(s.op!==r.op||Math.abs(s.lat-r.lat)>.002)continue;const d=km([s.lat,s.lon],[r.lat,r.lon]);if(d<best){best=d;hit=s}}
-  if(hit&&!priceFor.has(String(hit.id)))priceFor.set(String(hit.id),r)}}
+  if(hit&&!out.has(String(hit.id)))out.set(String(hit.id),r)}
+ return out}
+function linkPrices(){priceFor=linkTo(prices);noteFor=linkTo(notes)}
+
+// The driver's own notes, kept like prices: {stationId: record}. n is the text, byo means "bring your own cable".
+const cleanNote=r=>{if(!r||typeof r!=='object'||r.id==null||!Number.isFinite(+r.u))return null;const id=String(r.id).slice(0,60),u=+r.u;if(r.del)return {id,u,del:1};
+ const n=String(r.n||'').trim().slice(0,300);if((!n&&!r.byo)||!inAus(+r.lat,+r.lon))return null;
+ return {id,u,n,...(r.byo?{byo:1}:{}),lat:+r.lat,lon:+r.lon,op:String(r.op||'').slice(0,60),name:String(r.name||'').slice(0,120)}};
+let notes={},noteFor=new Map();try{for(const r of Object.values(JSON.parse(localStorage.getItem(LS.notes)||'{}')||{})){const c=cleanNote(r);if(c)notes[c.id]=c}}catch{}
+function saveNotes(){try{localStorage.setItem(LS.notes,JSON.stringify(notes));return true}catch{toast('This browser would not save the note.');return false}}
+function mergeNotes(list){for(const r of list||[]){const c=cleanNote(r);if(c&&!(notes[c.id]?.u>=c.u))notes[c.id]=c}saveNotes();linkPrices()}
+function noteBox(id){const r=noteFor.get(String(id));return `<div class="mynote${r?'':' hidden'}" data-notebox="${esc(id)}">${r?`${r.byo?'<b>Bring your own cable</b>':''}${r.byo&&r.n?'\n':''}${esc(r.n)}`:''}</div>`}
+const noteLabel=id=>noteFor.has(String(id))?'Edit note':'＋ Add note';
 
 // Reads a recorded price into something that can be totalled, or returns {why} when it can't be done without guessing.
 const listedCache=new Map();
@@ -1308,7 +1327,7 @@ function appLink(s){const a=APPS[s.op];if(!a)return null;const ios=`https://apps
  const direct=PHONE==='and'&&a.link&&`intent://${a.link}#Intent;scheme=https;package=${a.and};end`;
  const url=direct||(PHONE==='ios'?ios:PHONE==='and'?play||a.web:a.web||play);return {url,direct:!!direct,label:direct?`Open ${a.n} app`:PHONE==='ios'?`${a.n} in App Store`:PHONE==='and'&&play?`${a.n} in Play Store`:`${a.n} ${a.web?'website':'app'}`,copy:[s.addr,s.town,s.st].filter(Boolean).join(', ')}}
 function appButton(s){const a=appLink(s);return a?`<a class="btn primary" data-app="${esc(a.copy)}" href="${esc(a.url)}"${a.direct?'':' target="_blank"'} rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">${esc(a.label)} ↗</a>`:''}
-function actions(s,extra=''){return appButton(s)+`<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a>${s.src==='mine'?`<button data-edit="${esc(s.id)}">Edit</button><button data-remove="${esc(s.id)}">Remove</button>`:''}${extra}`}
+function actions(s,extra=''){return noteBox(s.id)+appButton(s)+`<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a><button data-note="${esc(s.id)}">${noteLabel(s.id)}</button>${s.src==='mine'?`<button data-edit="${esc(s.id)}">Edit</button><button data-remove="${esc(s.id)}">Remove</button>`:''}${extra}`}
 function renderMap(list){
  if(!map)return;markerLayer.clearLayers();markerById.clear();
  for(const s of list){const m=L.circleMarker([s.lat,s.lon],{radius:s.kw>=50?7:5,weight:s.price==='free'?3:1,color:s.price==='free'?'#fbbf24':'#0d1326',fillColor:colour(s),fillOpacity:.9});m.bindPopup(()=>popupHtml(s),{maxWidth:280});m.addTo(markerLayer);markerById.set(String(s.id),m)}
@@ -1551,6 +1570,7 @@ document.addEventListener('click',e=>{
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(x=>{x.textContent=favs.has(id)?'★ Saved':'☆ Save';x.setAttribute('aria-pressed',favs.has(id))});
   if(onlyFaves)render();return}
  if(b.dataset.price){openPrice(b.dataset.price);return}
+ if(b.dataset.note){openNote(b.dataset.note);return}
  if(b.dataset.dir){const [a,c]=b.dataset.dir.split(',');window.open(gmaps(a,c),'_blank','noopener');return}
  if(b.dataset.edit){const m=mine.find(x=>x.id===b.dataset.edit);if(m)openAdd(m);return}
  if(b.dataset.remove){if(b.dataset.sure){mine=mine.filter(x=>x.id!==b.dataset.remove);saveMine();map?.closePopup();rebuild();toast('Charger removed.')}else{b.dataset.sure='1';b.textContent='Tap again to remove'}return}
@@ -1591,6 +1611,15 @@ const sessionInput=debounce(()=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){showSession();refreshCosts()}});
 $('sessionLine').onclick=()=>{selectTab('vehicles');scrollTo(0,0);$('sFrom').focus({preventScroll:true});$('sFrom').select()};
 $('sDone').onclick=()=>{selectTab('find');scrollTo(0,0)};
+let noting=null;
+function openNote(id){const s=byId(id);if(!s)return;const r=noteFor.get(String(id));noting={s,r};$('nTitle').textContent=s.t;$('nByo').checked=!!r?.byo;$('nText').value=r?.n||'';$('nRemove').classList.toggle('hidden',!r);$('noteDlg').showModal()}
+// Updates the note wherever that charger is on screen: the list, the map, the free finder and the trip planner.
+function storeNote(rec,msg){const old=notes;notes={...notes,[rec.id]:rec};if(!saveNotes()){notes=old;return}linkPrices();const id=String(noting.s.id),q=CSS.escape(id);
+ document.querySelectorAll(`[data-notebox="${q}"]`).forEach(e=>{e.outerHTML=noteBox(id)});document.querySelectorAll(`[data-note="${q}"]`).forEach(e=>{e.textContent=noteLabel(id)});$('noteDlg').close();toast(msg)}
+$('nCancel').onclick=()=>$('noteDlg').close();
+$('nRemove').onclick=()=>storeNote({id:noting.r.id,u:Date.now(),del:1},'Note deleted.');
+$('noteForm').onsubmit=e=>{e.preventDefault();const {s,r}=noting,c=cleanNote({id:r?.id||s.id,u:Date.now(),n:$('nText').value,byo:$('nByo').checked,lat:s.lat,lon:s.lon,op:s.op,name:s.t});
+ if(c)storeNote(c,'Note saved in this browser.');else if(r)$('nRemove').click();else $('noteDlg').close()};
 let pricing=null;
 // Accepts 55 (cents) or 0.55 (dollars). Returns $/kWh, or NaN.
 const readPrice=id=>{const n=num(id);return n<0||n>300?NaN:n>0&&n<3?n:n/100};
@@ -1818,9 +1847,9 @@ $('theme').onchange=()=>{prefs.theme=$('theme').value;prefs.darkTiles=prefs.them
 $('useOsm').checked=prefs.osm;
 $('useOsm').onchange=()=>{prefs.osm=$('useOsm').checked;savePrefs();if(prefs.osm&&!useOsmData().raw.length)load();else rebuild()};
 $('clearCache').onclick=async()=>{await idb.del('stations');await idb.del('osm');ocmRaw=[];osmRaw=[];ocmTime=osmTime=0;rebuild();toast('Downloaded station data cleared. The built-in list stays.')};
-$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles,mine,session,prices},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify({app:'evcf',version:APP_VERSION,favs:[...favs],vehicles,mine,session,prices,notes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ev-charge-finder-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}for(const x of Array.isArray(j.mine)?j.mine:[]){const m=cleanMine(x);if(m){mine=mine.filter(y=>y.id!==m.id);mine.push(m)}}saveMine();if(j.session){session=cleanSession(j.session);saveSession();showSession()}if(j.prices)mergePrices(Object.values(j.prices));rebuild();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
+$('importFile').onchange=async()=>{try{const j=JSON.parse(await $('importFile').files[0].text());if(j.app!=='evcf')throw 0;(j.favs||[]).forEach(f=>favs.add(String(f)));localStorage.setItem(LS.favs,JSON.stringify([...favs]));if(j.vehicles){Object.assign(vehicles,j.vehicles);localStorage.setItem(LS.veh,JSON.stringify(vehicles));renderVehicles()}for(const x of Array.isArray(j.mine)?j.mine:[]){const m=cleanMine(x);if(m){mine=mine.filter(y=>y.id!==m.id);mine.push(m)}}saveMine();if(j.session){session=cleanSession(j.session);saveSession();showSession()}if(j.prices)mergePrices(Object.values(j.prices));if(j.notes)mergeNotes(Object.values(j.notes));rebuild();toast('Backup restored.')}catch{toast('That file is not an EV Charge Finder backup.')}$('importFile').value=''};
 
 /* ---------- start-up ---------- */
 initMap();renderVehicles();syncCost();
