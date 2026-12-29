@@ -98,6 +98,9 @@ def main(argv=None):
             prices = json.load(open(known, encoding='utf-8')) if os.path.exists(known) else []
             today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
             extra = [x for x in extra if x.get('until', today) >= today]  # temporary sites, as in build_stations.py
+            runs = {str(p['id']): p for p in prices if p.get('network')}
+            for x in extra:  # who runs the charger, as in build_stations.py
+                if (p := runs.get(str(x['id']))): x['op'] = p['op']; x['x'] = f"{x.get('x') or ''} {p['network']}".strip()
             old = read_bundle(target) if os.path.exists(target) else None
         except Exception as e:
             note(f'Station list not updated, the current one stays. {type(e).__name__}: {e}'); return 1

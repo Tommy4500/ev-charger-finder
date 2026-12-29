@@ -108,6 +108,11 @@ hand = [x for x in (load(extra) if os.path.exists(extra) else []) if x.get('unti
 # Prices checked by hand (known_prices.json, next to this script). The app puts them on the matching site, in place of the recorded price
 known = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'known_prices.json')
 prices = load(known) if os.path.exists(known) else []
+# "network" on a price says who runs the charger, where the source doesn't, so the app can give the member discount there.
+# With "op": "Chargefox" the app merges it with any Chargefox site within 150 m; use "RAA" where a different site is that close.
+runs = {str(p['id']): p for p in prices if p.get('network')}
+for x in ocm + net + hand:
+    if (p := runs.get(str(x['id']))): x['op'] = p['op']; x['x'] = f"{x.get('x') or ''} {p['network']}".strip()
 b = {'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'ocm': ocm, 'osm': osm, 'net': net, 'hand': hand, 'prices': prices}
 open(out, 'w', encoding='utf-8').write('/* Station data: Open Charge Map (CC BY 4.0); OpenStreetMap contributors (ODbL) and network listings via Overture Maps. Incorporates or developed using G-NAF (c) Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement. Built by build_stations.py */\nwindow.EVCF_BUNDLE='
     + json.dumps(b, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/').replace('\u2028', ' ').replace('\u2029', ' ') + ';\n')
