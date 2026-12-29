@@ -1,0 +1,299 @@
+[
+ {
+  "id": "hand-jolt-henley-beach",
+  "t": "JOLT Henley Beach",
+  "op": "JOLT",
+  "addr": "30 Main Street",
+  "town": "Henley Beach",
+  "st": "SA",
+  "pc": "5022",
+  "lat": -34.91958,
+  "lon": 138.49549,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 25,
+    "cur": 30,
+    "q": 1
+   },
+   {
+    "t": "CHAdeMO",
+    "kw": 25,
+    "cur": 30,
+    "q": 1
+   }
+  ],
+  "acc": "Added by hand: a JOLT charger here was reported by a driver; address and plugs from ev-charging-stations.com.au. Check the JOLT app before you go."
+ },
+ {
+  "id": "hand-tesla-stamford-glenelg",
+  "t": "Stamford Grand Hotel (Tesla destination charger)",
+  "op": "Tesla",
+  "addr": "2 Jetty Road",
+  "town": "Glenelg",
+  "st": "SA",
+  "pc": "5045",
+  "lat": -34.98085,
+  "lon": 138.51194,
+  "ver": "",
+  "c": [],
+  "acc": "Added by hand from the City of Holdfast Bay's website. Ask the hotel about access."
+ },
+ {
+  "id": "hand-chargefox-626-anzac",
+  "t": "Chargefox, 626 Anzac Highway",
+  "op": "Chargefox",
+  "addr": "626 Anzac Highway",
+  "town": "Glenelg East",
+  "st": "SA",
+  "pc": "5045",
+  "lat": -34.97692,
+  "lon": 138.52529,
+  "ver": "",
+  "c": [],
+  "acc": "Address from the City of Holdfast Bay's website."
+ },
+ {
+  "id": "hand-evie-north-adelaide",
+  "t": "Evie North Adelaide Village",
+  "op": "Evie Networks",
+  "addr": "67 O'Connell Street",
+  "town": "North Adelaide",
+  "st": "SA",
+  "pc": "5006",
+  "lat": -34.90683,
+  "lon": 138.59487,
+  "ver": "",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 75,
+    "cur": 30,
+    "q": 4
+   }
+  ],
+  "acc": "Added by hand. In the shopping centre car park, top deck. Check the Evie app before you go."
+ },
+ {
+  "id": "hand-evie-brighton",
+  "t": "Evie, 466 Brighton Road",
+  "op": "Evie Networks",
+  "addr": "466 Brighton Road",
+  "town": "Brighton",
+  "st": "SA",
+  "pc": "5048",
+  "lat": -35.01841,
+  "lon": 138.52391,
+  "ver": "",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 75,
+    "cur": 30,
+    "q": 1
+   },
+   {
+    "t": "CHAdeMO",
+    "kw": 63,
+    "cur": 30,
+    "q": 1
+   }
+  ],
+  "acc": "Network and address come from one listing (ev-charging-stations.com.au). Check the Evie app before you go."
+ },
+ {
+  "id": "hand-evie-glenelg",
+  "t": "Evie, Coles Glenelg",
+  "op": "Evie Networks",
+  "addr": "4 Nile Street",
+  "town": "Glenelg",
+  "st": "SA",
+  "pc": "5045",
+  "lat": -34.97932,
+  "lon": 138.51532,
+  "ver": "",
+  "c": [],
+  "acc": "Added by hand: reported by a driver. The pin is the street address, so look around the Coles car park. Plugs, speed and price not known yet; check the Evie app."
+ },
+ {
+  "id": "hand-evie-mile-end",
+  "t": "Evie HomeCo Mile End",
+  "op": "Evie Networks",
+  "addr": "121-150 Railway Terrace",
+  "town": "Mile End South",
+  "st": "SA",
+  "pc": "5031",
+  "lat": -34.93472,
+  "lon": 138.57661,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 50,
+    "cur": 30,
+    "q": 2
+   },
+   {
+    "t": "CHAdeMO",
+    "kw": 50,
+    "cur": 30,
+    "q": 2
+   }
+  ],
+  "acc": "Added by hand. In the HomeCo shopping centre car park; address from Evie's website. Check the Evie app before you go."
+ },
+ {
+  "id": "hand-evie-welland",
+  "t": "Evie, 522 Port Road",
+  "op": "Evie Networks",
+  "addr": "522 Port Road",
+  "town": "Welland",
+  "st": "SA",
+  "pc": "5007",
+  "lat": -34.89582,
+  "lon": 138.55709,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 50,
+    "cur": 30,
+    "q": 2
+   },
+   {
+    "t": "CHAdeMO",
+    "kw": 50,
+    "cur": 30,
+    "q": 2
+   }
+  ],
+  "acc": "Added by hand. Details come from one listing (ev-charging-stations.com.au). Check the Evie app before you go."
+ },
+ {
+  "id": "hand-upark-frome",
+  "t": "UPark Frome Street",
+  "op": "",
+  "addr": "22-30 Frome Street",
+  "town": "Adelaide",
+  "st": "SA",
+  "pc": "5000",
+  "lat": -34.92212,
+  "lon": 138.60808,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "Type 2",
+    "kw": 7,
+    "cur": 20,
+    "q": 12
+   }
+  ],
+  "acc": "Added by hand from the City of Adelaide's website. Inside the UPark car park, so parking fees apply.",
+  "n": 12
+ },
+ {
+  "id": "hand-upark-light",
+  "t": "UPark Light Square",
+  "op": "",
+  "addr": "122-140 Currie Street",
+  "town": "Adelaide",
+  "st": "SA",
+  "pc": "5000",
+  "lat": -34.9242,
+  "lon": 138.59477,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "Type 2",
+    "kw": 7,
+    "cur": 20,
+    "q": 6
+   }
+  ],
+  "acc": "Added by hand from the City of Adelaide's website. RAA Charge network, so use the Chargefox app. Inside the UPark car park, so parking fees apply.",
+  "n": 6
+ },
+ {
+  "id": "hand-tesla-port-douglas",
+  "t": "Tesla Supercharger Port Douglas",
+  "op": "Tesla (including non-tesla)",
+  "addr": "147-149 Port Douglas Road",
+  "town": "Port Douglas",
+  "st": "QLD",
+  "pc": "4877",
+  "lat": -16.52709,
+  "lon": 145.46191,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 0,
+    "cur": 30,
+    "q": 8
+   }
+  ],
+  "acc": "Added by hand from Tesla's website. The pin is the street address.",
+  "n": 8
+ },
+ {
+  "id": "hand-tesla-ashfield",
+  "t": "Tesla Supercharger Ashfield",
+  "op": "Tesla (including non-tesla)",
+  "addr": "260A Liverpool Road",
+  "town": "Ashfield",
+  "st": "NSW",
+  "pc": "2131",
+  "lat": -33.88918,
+  "lon": 151.12354,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 0,
+    "cur": 30,
+    "q": 11
+   }
+  ],
+  "acc": "Added by hand from Tesla's website. The pin is the street address.",
+  "n": 11
+ },
+ {
+  "id": "hand-tesla-bega",
+  "t": "Tesla Supercharger Bega",
+  "op": "Tesla",
+  "addr": "106 Auckland Street",
+  "town": "Bega",
+  "st": "NSW",
+  "pc": "2550",
+  "lat": -36.6757,
+  "lon": 149.84102,
+  "ver": "2026-12-29",
+  "c": [],
+  "acc": "Added by hand from Tesla's website. The pin is the street address. Not known if other cars can use it; check the Tesla app.",
+  "n": 8
+ },
+ {
+  "id": "hand-tesla-hamilton-valley",
+  "until": "2027-01-16",
+  "t": "Tesla Supercharger Hamilton Valley",
+  "op": "Tesla (including non-tesla)",
+  "addr": "517 Hanna Street",
+  "town": "Hamilton Valley",
+  "st": "NSW",
+  "pc": "2641",
+  "lat": -36.03497,
+  "lon": 146.91096,
+  "ver": "2026-12-29",
+  "c": [
+   {
+    "t": "CCS (Type 2)",
+    "kw": 300,
+    "cur": 30,
+    "q": 16
+   }
+  ],
+  "acc": "Added by hand. Temporary holiday site at Lavington Sports Ground, due to close 16 January 2027. Check the Tesla app before you go.",
+  "n": 16
+ }
+]
