@@ -926,7 +926,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.7.1';
+const APP_VERSION='5.7.2';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices'};
 const PAGE=60;
@@ -990,6 +990,8 @@ function plugOk(s,v){return v==='all'||(v==='mine'&&fitsMine(s))||(v==='ccs2'&&s
 function colour(s){if(s.ok===false)return '#f87171';if(s.kw>=150)return '#c084fc';if(s.dc&&s.kw>=50)return '#4ade80';if(s.dc)return '#2dd4bf';if(s.kw>0||s.ac)return '#60a5fa';return '#94a3b8'}
 function priceLabel(s){return {free:'Free listed',cond:'Free mentioned – check conditions',paid:'Price listed',listed:'Pricing note listed',unknown:'Price not supplied'}[s.price]}
 function statusLabel(s){return s.ok===true?'Reported operational':s.ok===false?(s.status||'Reported not operational'):'Status not confirmed'}
+// The most this site gives the driver's car, where that is known to be less than the charger's own power.
+const siteKw=s=>s.cap&&s.kw?Math.min(s.kw,s.cap):s.cap||s.kw;
 function plugsText(s){const m={};s.c.forEach(c=>{const k=(c.t||'Unknown plug')+(c.kw?` ${c.kw} kW`:'');m[k]=(m[k]||0)+(c.q||1)});return Object.entries(m).map(([k,n])=>n>1?`${n}× ${k}`:k).join(', ')||'Plug type not supplied'}
 function gmaps(lat,lon){return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`}
 function detailsLink(s){return ['net','hand','mine'].includes(s.src)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`:s.src==='osm'?`https://www.openstreetmap.org/${s.osmType}/${s.osmId}`:`https://openchargemap.org/site/poi/details/${encodeURIComponent(s.id)}`}
@@ -1174,7 +1176,7 @@ const sessionOk=()=>session.to>session.from&&getV(session.car).battery>0;
 function quotes(s,now=new Date()){
  if(!sessionOk())return [];
  const v=getV(session.car),mine=priceFor.get(String(s.id)),top=k=>Math.max(0,...s.c.filter(c=>plugKind(c.t)===k).map(c=>c.kw));
- let kinds=s.teslaOnly?[]:[...(s.plugs.has('ccs2')?[['DC',top('ccs2')]]:[]),...(s.plugs.has('type2')?[['AC',top('type2')]]:[])];
+ let kinds=s.teslaOnly?[]:[...(s.plugs.has('ccs2')?[['DC',s.cap?Math.min(top('ccs2')||s.cap,s.cap):top('ccs2')]]:[]),...(s.plugs.has('type2')?[['AC',top('type2')]]:[])];
  if(!s.c.length&&!s.teslaOnly)kinds=[['',0]];
  const sp=$('speed').value;if(sp==='ac')kinds=kinds.filter(k=>k[0]==='AC');else if(['dc','rapid','ultra'].includes(sp))kinds=kinds.filter(k=>k[0]==='DC');
  if(!kinds.length)return [{why:s.c.length||s.teslaOnly?'No plug recorded here that fits this car.':'Plug not recorded.',nofit:true}];
@@ -1191,7 +1193,7 @@ function quotes(s,now=new Date()){
    L=listedPrice(s.cost);
    if(L.free)return {...o,lo:0,hi:0,free:true};
    // Tesla charges other cars more, so a price that doesn't say who it is for can't be trusted here.
-   if(s.op==='Tesla'&&L.groups&&!L.nonTesla)return {...o,why:'The listed price may be for Tesla cars only.'};
+   if(s.op==='Tesla'&&L.groups&&!L.nonTesla&&!/^(non-tesla|all)$/.test(s.costFor))return {...o,why:'The listed price may be for Tesla cars only.'};
    const g=L.groups?.find(g=>g.name===kind)||(L.groups?.length===1&&(!L.groups[0].name||!kind)&&(!both||kind==='DC')?L.groups[0]:null);
    if(!g&&!(jolt&&!L.groups))return {...o,why:L.why||(kind?`No ${kind} price listed.`:'The price depends on the plug, which isn’t recorded.')};
    r=g?rateFor(g,s,now):null;
@@ -1216,7 +1218,7 @@ function quoteHtml(s,best){
  const Q=quotes(s);if(!Q.length)return '';
  const btn=`<button data-price="${esc(s.id)}">${priceFor.has(String(s.id))?'Edit my price':'＋ Add a price'}</button>`;
  const line=(o,i)=>{
-  const time=o.mins!=null?`about ${fmtMin(o.mins)}`:'time unknown',plug=o.kind?`${o.kind}${o.kw?` ${o.kw} kW`:''}`:'';
+  const time=o.mins!=null?`about ${fmtMin(o.mins)}`:'time unknown',plug=o.kind?`${o.kind}${o.kw?` ${o.kw} kW${s.cap&&o.kind==='DC'?' max for your car':''}`:''}`:'';
   if(o.hi==null)return `<div class="qmain"><b class="qno">${o.nofit?'Doesn’t fit':'No total'}</b>${o.nofit?'':`<span>${time}</span>`}</div><div class="small">${esc(o.why)}</div>`;
   const tot=o.free?'Free':o.hi-o.lo<.005?dollars(o.hi):`${dollars(o.lo)} to ${dollars(o.hi)}`,bits=[];
   if(!o.free){
@@ -1407,6 +1409,10 @@ function rebuild(){
  const blank={acc:'',cost:'',usage:'',ok:null,status:'',n:null,c:[]};
  (bundle?.hand||[]).forEach(x=>add(derive({...blank,x:x.op,...x,src:'hand'})));
  (bundle?.net||[]).forEach(x=>add(derive({acc:'',x:x.op,cost:'',usage:'',ok:null,status:'',n:null,c:[],...x,src:'net'})));
+ // Prices checked by hand replace the recorded one, by id or, if the id has changed, by the same network within 150 m.
+ for(const p of bundle?.prices||[]){let s=list.find(x=>String(x.id)===String(p.id)),best=.15;
+  if(!s)for(const x of list){if(x.op!==p.op||Math.abs(x.lat-p.lat)>.002)continue;const d=km([x.lat,x.lon],[p.lat,p.lon]);if(d<best){best=d;s=x}}
+  if(s){s.cost=p.cost;s.costFor=p.for||'';s.cap=p.kw||0;s.price=priceKind(s.cost)}}
  // The driver's own chargers are always shown as entered, never merged away.
  mine.forEach(m=>list.push(derive({...blank,...m,x:'',c:mineConns(m),src:'mine'})));
  osmExtra=counts.osm;netExtra=counts.net;
@@ -1674,7 +1680,7 @@ function planStops(o){
   const opts=o.cands.filter(c=>c.along>pos+3&&c.along<=maxReach&&c.along<o.total-5&&ccs2DC(c.s)&&(c.s.kw>=50||c.s.kw===0)&&c.s.ok!==false);
   if(!opts.length)return {stops,ok:false,stuckAt:pos,maxReach,kmPerPct};
   const lateFrom=pos+(maxReach-pos)*.6,late=opts.filter(c=>c.along>=lateFrom);
-  const eff=c=>Math.min(c.s.kw||50,o.carDc);
+  const eff=c=>Math.min(siteKw(c.s)||50,o.carDc);
   const pick=late.length?late.sort((a,b)=>eff(b)-eff(a)||a.off-b.off||b.along-a.along)[0]:opts.sort((a,b)=>b.along-a.along)[0];
   const arr=soc-(pick.along-pos)/kmPerPct;
   const need=o.arrive+(o.total-pick.along)/kmPerPct+3;
@@ -1727,7 +1733,7 @@ async function planTrip(){
   const plan=planStops({...I,total,cands});stops=plan.stops;
   const chargeMins=stops.reduce((t,x)=>t+x.mins,0);
   html+=`<div class="metrics"><div class="metric"><span>Charging stops</span><strong>${stops.length}</strong></div><div class="metric"><span>Est. charging time</span><strong>${fmtMin(chargeMins)}</strong></div><div class="metric"><span>Est. total time</span><strong>${fmtMin(route.min+chargeMins)}</strong></div>${plan.ok?`<div class="metric"><span>Est. arrival battery</span><strong>${Math.round(plan.arrival)}%</strong></div>`:''}</div>`;
-  html+=stops.map((x,i)=>`<div class="stop"><b>Stop ${i+1}: ${esc(x.s.t)}</b><div class="small">${esc(x.s.op||'Operator not supplied')} · ${esc([x.s.town,x.s.st].filter(Boolean).join(', '))}</div><div>After ${Math.round(x.along)} km${x.off>=.5?` (${fmtKm(x.off)} off route)`:''} · arrive ~${Math.round(x.arr)}% → charge to ${Math.round(x.target)}% · ~${x.kwh.toFixed(0)} kWh · ~${fmtMin(x.mins)} at ${Math.min(x.s.kw||50,I.carDc)} kW${x.s.kw?'':' (power not recorded, 50 kW assumed)'}</div><div class="small">${esc(plugsText(x.s))} · ${priceLabel(x.s)}${x.s.cost?': '+esc(x.s.cost):''} · ${esc(statusLabel(x.s))}</div>${actions(x.s)}</div>`).join('');
+  html+=stops.map((x,i)=>`<div class="stop"><b>Stop ${i+1}: ${esc(x.s.t)}</b><div class="small">${esc(x.s.op||'Operator not supplied')} · ${esc([x.s.town,x.s.st].filter(Boolean).join(', '))}</div><div>After ${Math.round(x.along)} km${x.off>=.5?` (${fmtKm(x.off)} off route)`:''} · arrive ~${Math.round(x.arr)}% → charge to ${Math.round(x.target)}% · ~${x.kwh.toFixed(0)} kWh · ~${fmtMin(x.mins)} at ${Math.min(siteKw(x.s)||50,I.carDc)} kW${x.s.kw?'':' (power not recorded, 50 kW assumed)'}</div><div class="small">${esc(plugsText(x.s))} · ${priceLabel(x.s)}${x.s.cost?': '+esc(x.s.cost):''} · ${esc(statusLabel(x.s))}</div>${actions(x.s)}</div>`).join('');
   if(!plan.ok)html+=`<div class="result" style="border:1px solid var(--red)"><b>No known CCS2 fast charger (50 kW+) within range after ${Math.round(plan.stuckAt)} km.</b><br><span class="small">Try a higher starting or charge-to %, a larger detour, or check Charge@Large / PlugShare for sites missing from this app. Slower AC chargers near the route are shown on the map.</span></div>`;
   if(!plan.ok&&prefs.hideTesla){
    const more=stationsAlong(samples,Number($('detour').value),[...hiddenTesla,...stations.filter(isTesla)]);more.forEach(c=>c.along*=scale);

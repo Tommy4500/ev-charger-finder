@@ -3,6 +3,7 @@
 Run weekly by .github/workflows/update-stations.yml. To run it by hand:
     pip install pyarrow==27.0.0 shapely==2.2.0 && python update_stations.py
 Chargers added by hand belong in extra_stations.json ("until": "YYYY-MM-DD" takes a temporary one out after that day): anything typed into stations-au.js is lost at the next rebuild.
+Prices checked by hand belong in known_prices.json ("for": "non-tesla" or "all" says a Tesla site's price applies to other cars; leave it "" if unknown).
 --allow-big-change skips the comparison with the current list (never the basic checks).
 """
 import argparse, datetime, json, os, re, subprocess, sys, tempfile, urllib.request
@@ -32,7 +33,7 @@ state = lambda x: x.get('st') or (x.get('tags') or {}).get('addr:state') or ''
 has_plugs = lambda x: bool(x.get('c')) or any(k.startswith('socket:') for k in x.get('tags') or {})
 key = lambda x: f"{x.get('type', '')}{x.get('id')}"
 
-def problems(new, old, extra, allow_big_change=False):
+def problems(new, old, extra, prices, allow_big_change=False):
     """Every reason not to publish the new list; empty means it is healthy."""
     bad = []
     for k, name in SOURCES.items():
@@ -44,6 +45,7 @@ def problems(new, old, extra, allow_big_change=False):
         placed = sum(state(x) in STATES for x in rows)
         if placed < 0.95 * len(rows): bad.append(f'{name}: only {placed} of {len(rows)} chargers have a state')
     if new['hand'] != extra: bad.append('the chargers in extra_stations.json did not all carry over')
+    if new.get('prices', []) != prices: bad.append('the prices in known_prices.json did not all carry over')
     if len({key(x) for x in extra}) != len(extra): bad.append('extra_stations.json has a repeated id')
     if old is None or allow_big_change: return bad
     for k, name in SOURCES.items():
@@ -85,14 +87,16 @@ def main(argv=None):
             path = args.built or build(work)
             new = read_bundle(path)
             extra = json.load(open(os.path.join(HERE, 'extra_stations.json'), encoding='utf-8'))
+            known = os.path.join(HERE, 'known_prices.json')
+            prices = json.load(open(known, encoding='utf-8')) if os.path.exists(known) else []
             today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
             extra = [x for x in extra if x.get('until', today) >= today]  # temporary sites, as in build_stations.py
             old = read_bundle(target) if os.path.exists(target) else None
         except Exception as e:
             note(f'Station list not updated, the current one stays. {type(e).__name__}: {e}'); return 1
-        bad = problems(new, old, extra, args.allow_big_change)
+        bad = problems(new, old, extra, prices, args.allow_big_change)
         if bad: note('Station list not updated, the current one stays:\n- ' + '\n- '.join(bad)); return 1
-        if old and all(old[k] == new[k] for k in (*SOURCES, 'hand')): note('No station changes.'); return 0
+        if old and all(old[k] == new[k] for k in (*SOURCES, 'hand')) and old.get('prices', []) == prices: note('No station changes.'); return 0
         # Write next to the target, then swap, so a crash can't leave half a file
         with open(path, 'rb') as f, open(target + '.tmp', 'wb') as g: g.write(f.read())
         os.replace(target + '.tmp', target)
