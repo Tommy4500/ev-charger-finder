@@ -736,6 +736,7 @@ a{color:var(--green)}
 .qmain{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.qmain b{font-size:24px;color:var(--green)}.qmain .qno{font-size:17px;color:var(--ink)}.qopt+.qopt{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}.qopt+.qopt .qmain b{font-size:18px}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
+.slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.slim u{color:var(--green);white-space:nowrap}
 #session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
 @media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
@@ -779,22 +780,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <div class="row" style="margin-top:12px"><button type="submit" class="primary" id="addSave">Save charger</button><button type="button" id="addCancel">Cancel</button></div>
 <p class="note">Saved in this browser only, and included in “Back up”. To share it with every driver, also <a href="https://openchargemap.org/site/poi/add" target="_blank" rel="noopener">add it to Open Charge Map ↗</a>.</p>
 </form>
-<div class="card" id="session">
-<div class="grid">
-<div class="field"><label for="sCar">Cost and time for</label><select id="sCar"></select></div>
-<div class="field"><label for="sFrom">Battery now (%)</label><input id="sFrom" type="number" inputmode="numeric" min="0" max="100"></div>
-<div class="field"><label for="sTo">Charge to (%)</label><input id="sTo" type="number" inputmode="numeric" min="0" max="100"></div>
-</div>
-<div class="status" id="sInfo" role="status" aria-live="polite"></div>
-<label class="check"><input type="checkbox" id="sJoltUsed"> I’ve used today’s free Jolt energy</label>
-<details><summary>My discounts and fees</summary>
-<div class="grid">
-<div class="field"><label for="sDisc">Chargefox member discount (%)</label><input id="sDisc" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
-<div class="field"><label for="sDiscAt">Take it off at</label><select id="sDiscAt"><option value="club">Motoring club sites (RAA, NRMA, RACV…)</option><option value="all">All Chargefox sites</option></select></div>
-<div class="field"><label for="sJoltFree">Jolt free energy a day (kWh)</label><input id="sJoltFree" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
-<div class="field"><label for="sJoltFee">Jolt session fee ($)</label><input id="sJoltFee" type="number" inputmode="decimal" min="0" max="50" step="any"></div>
-</div></details>
-</div>
+<button type="button" id="sessionLine" class="slim"></button>
 <div class="filters">
 <label>Speed<select id="speed"><option value="all">All speeds</option><option value="ac">AC / destination</option><option value="dc">DC 50+ kW</option><option value="rapid">Rapid 150+ kW</option><option value="ultra">Ultra 250+ kW</option><option value="unknown">Speed not recorded</option></select></label>
 <label>Plug<select id="plug"><option value="all">Any plug</option><option value="mine">Fits my cars (CCS2 / Type 2)</option><option value="ccs2">CCS2 (DC)</option><option value="type2">Type 2 (AC)</option><option value="chademo">CHAdeMO</option></select></label>
@@ -884,6 +870,24 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 
 <!-- VEHICLES -->
 <section id="vehicles" class="panel" role="tabpanel" aria-labelledby="tab-vehicles">
+<div class="card" id="session">
+<h2>Your next charge</h2>
+<div class="grid">
+<div class="field"><label for="sCar">Cost and time for</label><select id="sCar"></select></div>
+<div class="field"><label for="sFrom">Battery now (%)</label><input id="sFrom" type="number" inputmode="numeric" min="0" max="100"></div>
+<div class="field"><label for="sTo">Charge to (%)</label><input id="sTo" type="number" inputmode="numeric" min="0" max="100"></div>
+</div>
+<div class="status" id="sInfo" role="status" aria-live="polite"></div>
+<label class="check"><input type="checkbox" id="sJoltUsed"> I’ve used today’s free Jolt energy</label>
+<details><summary>My discounts and fees</summary>
+<div class="grid">
+<div class="field"><label for="sDisc">Chargefox member discount (%)</label><input id="sDisc" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="sDiscAt">Take it off at</label><select id="sDiscAt"><option value="club">Motoring club sites (RAA, NRMA, RACV…)</option><option value="all">All Chargefox sites</option></select></div>
+<div class="field"><label for="sJoltFree">Jolt free energy a day (kWh)</label><input id="sJoltFree" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="sJoltFee">Jolt session fee ($)</label><input id="sJoltFee" type="number" inputmode="decimal" min="0" max="50" step="any"></div>
+</div></details>
+<button type="button" class="primary" id="sDone" style="margin-top:8px">Show chargers</button>
+</div>
 <div class="card"><h2>Your vehicle profiles</h2><p class="muted">Pre-filled with published Australian specifications so the planner works straight away. Consumption is derived from the official WLTP figure, which is usually optimistic on the highway; replace it with your own trip-computer average when you have one.</p>
 <div class="two" id="vehicleCards"></div><div id="vehicleSaved" class="status" role="status" aria-live="polite"></div></div>
 </section>
@@ -1234,6 +1238,7 @@ function showSession(){
  $('sCar').innerHTML=['zeekr','geely'].map(k=>`<option value="${k}">${esc(vTitle(k))}</option>`).join('');$('sCar').value=session.car;
  for(const [id,k] of [['sFrom','from'],['sTo','to'],['sDisc','disc'],['sDiscAt','discAt'],['sJoltFree','joltFree'],['sJoltFee','joltFee']])if(document.activeElement!==$(id))$(id).value=session[k];
  $('sJoltUsed').checked=session.joltUsed===dayKey();
+ $('sessionLine').innerHTML=`<span>${esc(vTitle(session.car))} · ${sessionOk()?`${session.from}% to ${session.to}%`:'set your charge'}</span><u>Change</u>`;
  const v=getV(session.car),e=v.battery*(session.to-session.from)/100;
  $('sInfo').textContent=sessionOk()?`Adds about ${e.toFixed(0)} kWh${v.use?`, or roughly ${Math.round(e/v.use*100)} km`:''}. Charging times are estimates.`:'Set a target that is higher than your battery now.';
 }
@@ -1564,6 +1569,8 @@ const sessionInput=debounce(()=>{
 ['sFrom','sTo','sDisc','sJoltFree','sJoltFee'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(showSession,300)));
 // Prices depend on the time, and Jolt's free energy on the day, so refresh both when the app is reopened.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){showSession();refreshCosts()}});
+$('sessionLine').onclick=()=>{selectTab('vehicles');scrollTo(0,0);$('sFrom').focus({preventScroll:true});$('sFrom').select()};
+$('sDone').onclick=()=>{selectTab('find');scrollTo(0,0)};
 let pricing=null;
 // Accepts 55 (cents) or 0.55 (dollars). Returns $/kWh, or NaN.
 const readPrice=id=>{const n=num(id);return n<0||n>300?NaN:n>0&&n<3?n:n/100};
