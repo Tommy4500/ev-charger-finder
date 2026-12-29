@@ -732,7 +732,6 @@ a{color:var(--green)}
 .cost .now{box-shadow:inset 0 0 0 2px var(--ink)}.cost .tag{display:inline-block;background:var(--ink);color:var(--panel);border-radius:5px;padding:0 5px;font-size:11px}
 .cost details{margin-top:5px;font-size:12px;color:var(--muted)}.cost summary{cursor:pointer;padding:4px 0}
 .quote{margin:7px 0;padding:7px 10px;border:1px solid var(--green);border-radius:10px;background:var(--panel2)}.quote.none{border-color:var(--line)}
-.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.station .qtop button,.leaflet-popup-content .qtop button{margin:0;white-space:nowrap}
 .station p{margin:3px 0}.station .pills{margin:6px 0}.station .cost{margin:7px 0;padding:6px}.station .cost>.small,.station .cost>details{padding-left:4px}
 .qmain{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.qmain b{font-size:24px;color:var(--green)}.qmain .qno{font-size:17px;color:var(--ink)}.qopt+.qopt{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.qopt+.qopt .qmain b{font-size:18px}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
@@ -1262,7 +1261,6 @@ function quotes(s,now=new Date()){
 const cents=p=>`${+(p*100).toFixed(1)}c`,dollars=x=>`$${x.toFixed(2)}`;
 function quoteHtml(s,best){
  const Q=quotes(s);if(!Q.length)return '';
- const btn=`<button data-price="${esc(s.id)}">${priceFor.has(String(s.id))?'Edit my price':'＋ Add a price'}</button>`;
  const both=s.plugs.has('ccs2')&&s.plugs.has('type2');
  const line=(o,i)=>{
   // Only a site with both plugs needs to say which one a total is for.
@@ -1270,7 +1268,7 @@ function quoteHtml(s,best){
   if(o.hi==null)return `<div class="qmain"><b class="qno">${o.nofit?'Doesn’t fit':'No total'}</b>${o.nofit?'':`<span>${time}</span>`}</div><div class="small">${esc(o.why)}</div>`;
   const tot=o.free?'Free':o.hi-o.lo<.005?dollars(o.hi):`${dollars(o.lo)} to ${dollars(o.hi)}`;
   return `<div class="qmain">${i===0&&best?'<span class="qbest">Cheapest</span>':''}<b>${tot}</b><span>${time}</span></div>`};
- return `<div class="quote${Q[0].hi==null?' none':''}"><div class="qtop"><span class="small">${esc(vTitle(session.car))}, ${session.from}% to ${session.to}%</span>${btn}</div>${Q.map((o,i)=>`<div class="qopt">${line(o,i)}</div>`).join('')}</div>`;
+ return `<div class="quote${Q[0].hi==null?' none':''}">${Q.map((o,i)=>`<div class="qopt">${line(o,i)}</div>`).join('')}</div>`;
 }
 /* ---------- charge settings ---------- */
 function refreshCosts(){if(!stations.length)return;current=filtered();renderList();}
@@ -1305,7 +1303,7 @@ function initMap(){
 function showMe(){if(!map||!me)return;if(meMarker)meMarker.setLatLng(me);else meMarker=L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#2d8cff',fillOpacity:1}).addTo(map).bindTooltip('You are here')}
 function popupHtml(s){
  const d=me?` · ${fmtKm(km(me,[s.lat,s.lon]))} away`:'';
- return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${quoteHtml(s)}${costHtml(s)}<div>${actions(s)}</div>`;
+ return `<h3>${esc(s.t)}</h3><div class="small">${esc(s.op||'Operator not supplied')}${d}</div><div class="pills"><span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${srcPill(s)}</div><div class="small">${esc(plugsText(s))}</div>${quoteHtml(s)}${costHtml(s)}<div>${actions(s,priceBtn(s))}</div>`;
 }
 // Networks' own apps. None documents a link to one exact station, so this opens the app's store page (which shows "Open" once
 // installed) and copies the station's address to paste into the app's search. On a computer it opens the network's website.
@@ -1324,6 +1322,7 @@ function appLink(s){const a=APPS[s.op];if(!a)return null;const ios=`https://apps
  const direct=PHONE==='and'&&a.link&&`intent://${a.link}#Intent;scheme=https;package=${a.and};end`;
  const url=direct||(PHONE==='ios'?ios:PHONE==='and'?play||a.web:a.web||play);return {url,direct:!!direct,label:direct?`Open ${a.n} app`:PHONE==='ios'?`${a.n} in App Store`:PHONE==='and'&&play?`${a.n} in Play Store`:`${a.n} ${a.web?'website':'app'}`,copy:[s.addr,s.town,s.st].filter(Boolean).join(', ')}}
 function appButton(s){const a=appLink(s);return a?`<a class="btn primary" data-app="${esc(a.copy)}" href="${esc(a.url)}"${a.direct?'':' target="_blank"'} rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">${esc(a.label)} ↗</a>`:''}
+const priceBtn=s=>`<button data-price="${esc(s.id)}">${priceFor.has(String(s.id))?'Edit my price':'＋ Add a price'}</button>`;
 function actions(s,extra=''){return noteBox(s.id)+appButton(s)+`<button data-fav="${esc(s.id)}" aria-pressed="${favs.has(String(s.id))}">${favs.has(String(s.id))?'★ Saved':'☆ Save'}</button><button data-dir="${s.lat},${s.lon}">Directions ↗</button><a class="btn" href="${detailsLink(s)}" target="_blank" rel="noopener" style="padding:6px 8px;font-size:12px;margin:6px 4px 0 0">Details ↗</a><button data-note="${esc(s.id)}">${noteLabel(s.id)}</button>${s.src==='mine'?`<button data-edit="${esc(s.id)}">Edit</button><button data-remove="${esc(s.id)}">Remove</button>`:''}${extra}`}
 function renderMap(list){
  if(!map)return;markerLayer.clearLayers();markerById.clear();
@@ -1388,7 +1387,7 @@ function filtered(){
 function card(s,i){
  const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity;
  const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
- return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,`<button data-map="${esc(s.id)}">Show on map</button>`)}</article>`;
+ return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||'Address not supplied')}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
 }
 function renderList(){
  const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';
