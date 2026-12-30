@@ -804,6 +804,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <label>Distance from me<select id="radius"><option value="10" selected>Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option><option value="all">All of Australia</option></select></label>
 <label>Sort<select id="sort"><option value="dist">Nearest first</option><option value="cheap">Cheapest for my car</option><option value="power">Fastest first</option><option value="name">Name A–Z</option><option value="verified">Recently verified</option></select></label>
 <div style="display:flex;flex-direction:column;gap:0">
+<label class="check"><input type="checkbox" id="hideNofit" checked> Hide chargers that don’t fit my car</label>
 <label class="check"><input type="checkbox" id="hideDown" checked> Hide reported not-operational</label>
 </div>
 <div class="row fbtns"><button type="button" id="resetBtn" class="hidden">Reset filters</button><button type="button" id="refresh">Refresh stations</button></div>
@@ -903,6 +904,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <div class="field"><label for="sTo">Charge to (%)</label><input id="sTo" type="number" inputmode="numeric" min="0" max="100"></div>
 </div>
 <div class="status" id="sInfo" role="status" aria-live="polite"></div>
+<label class="check"><input type="checkbox" id="sDrive"> Count the drive there in each total</label>
 <label class="check"><input type="checkbox" id="sJoltUsed"> I’ve used today’s free Jolt energy</label>
 <details><summary>My discounts and fees</summary>
 <div class="grid">
@@ -974,7 +976,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.13.0';
+const APP_VERSION='5.14.0';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes',log:'evcf-log'};
 const PAGE=60;
@@ -1032,6 +1034,8 @@ const OPS=[[/evie/i,'Evie Networks'],[/chargefox/i,'Chargefox'],[/tesla/i,'Tesla
 const KNOWN=new Set(OPS.map(o=>o[1]));
 function normOp(op,title){op=(op||'').trim();if(/^\(?unknown/i.test(op)||/business owner at location/i.test(op))op='';for(const [re,name] of OPS)if(re.test(op))return name;if(!op)for(const [re,name] of OPS)if(re.test(title||''))return name;return op}
 const fitsMine=s=>!s.teslaOnly&&(s.plugs.has('ccs2')||s.plugs.has('type2'));
+// True only when every plug is recorded and none is CCS2 or Type 2. Tesla sites always stay in the list.
+const cantFit=s=>!s.teslaOnly&&s.op!=='Tesla'&&s.c.length>0&&s.c.every(c=>c.t&&!/unknown|type 2/i.test(c.t)&&!['ccs2','type2'].includes(plugKind(c.t)));
 const ccs2DC=s=>s.dc&&!s.teslaOnly&&s.plugs.has('ccs2');
 function speedOk(s,v){return v==='all'||(v==='unknown'&&!s.kw)||(v==='ac'&&s.ac)||(v==='dc'&&s.dc&&s.kw>=50)||(v==='rapid'&&s.kw>=150)||(v==='ultra'&&s.kw>=250)}
 function plugOk(s,v){return v==='all'||(v==='mine'&&fitsMine(s))||(v==='ccs2'&&s.plugs.has('ccs2'))||(v==='type2'&&s.plugs.has('type2'))||(v==='chademo'&&s.plugs.has('chademo'))}
@@ -1153,7 +1157,7 @@ function costHtml(s,now){
 /* ---------- what a charge would cost for the driver's car ---------- */
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const clampNum=(v,lo,hi,d)=>{const n=parseFloat(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
-function cleanSession(x){x=x&&typeof x==='object'?x:{};return {car:x.car==='geely'?'geely':'zeekr',from:clampNum(x.from,0,100,20),to:clampNum(x.to,0,100,80),disc:clampNum(x.disc,0,100,10),discAt:x.discAt==='all'?'all':'club',joltFree:clampNum(x.joltFree,0,100,7),joltFee:clampNum(x.joltFee,0,50,2.4),joltUsed:/^\d{4}-\d\d-\d\d$/.test(x.joltUsed)?x.joltUsed:''}}
+function cleanSession(x){x=x&&typeof x==='object'?x:{};return {car:x.car==='geely'?'geely':'zeekr',from:clampNum(x.from,0,100,20),to:clampNum(x.to,0,100,80),disc:clampNum(x.disc,0,100,10),discAt:x.discAt==='all'?'all':'club',joltFree:clampNum(x.joltFree,0,100,7),joltFee:clampNum(x.joltFee,0,50,2.4),drive:x.drive!==false,joltUsed:/^\d{4}-\d\d-\d\d$/.test(x.joltUsed)?x.joltUsed:''}}
 let session=cleanSession();try{session=cleanSession(JSON.parse(localStorage.getItem(LS.session)||'{}'))}catch{}
 function saveSession(){try{localStorage.setItem(LS.session,JSON.stringify(session))}catch{}}
 
@@ -1259,6 +1263,13 @@ function chargeMins(k,kind,kw,from,to){
 const CLUB=/\b(raa|nrma|racv|racq|rac|ract)\b/i;
 const memberSite=s=>session.disc>0&&(s.op==='NRMA'||s.op==='RAA'||s.op==='RACV'||s.op==='RACQ'||s.op==='Chargefox')&&(session.discAt==='all'||CLUB.test(`${s.op} ${s.t} ${s.x||''}`));
 const sessionOk=()=>session.to>session.from&&getV(session.car).battery>0;
+// The energy used driving to a charger is bought back there, at that charger's own price. Roads are taken as 1.3 times the
+// straight line. Beyond the car's reach there would be other stops on the way, so the drive is left out.
+const ROAD=1.3;
+function driveTo(s){
+ const v=getV(session.car);if(!me||!session.drive||!(v.use>0))return null;
+ const d=km(me,[s.lat,s.lon])*ROAD,kwh=d*v.use/100;return {km:d,kwh,far:kwh>=v.battery*session.from/100};
+}
 // Every way this car could charge here. Each has lo/hi totals in dollars, or a "why" when no total can be given.
 // stop is a trip planner stop: {kwh, mins, joltUsed}. It is always fast (DC) charging and ignores the Find screen's filters.
 function quotes(s,now=new Date(),stop=null){
@@ -1268,9 +1279,9 @@ function quotes(s,now=new Date(),stop=null){
  if(!s.c.length&&!s.teslaOnly)kinds=[['',0]];
  const sp=stop?'dc':$('speed').value;if(sp==='ac')kinds=kinds.filter(k=>k[0]==='AC');else if(['dc','rapid','ultra'].includes(sp))kinds=kinds.filter(k=>k[0]==='DC');
  if(!kinds.length)return [{why:s.c.length||s.teslaOnly?'No plug recorded here that fits this car.':'Plug not recorded.',nofit:true}];
- const both=kinds.length>1,need=stop?stop.kwh:v.battery*(session.to-session.from)/100;
+ const both=kinds.length>1,trip=stop?null:driveTo(s),drive=trip&&!trip.far?trip:null,need=stop?stop.kwh:v.battery*(session.to-session.from)/100+(drive?drive.kwh:0);
  const out=kinds.map(([kind,kw])=>{
-  const kwh=kind==='AC'?need/AC_KEPT:need,mins=stop?stop.mins:chargeMins(session.car,kind,kw,session.from,session.to),o={kind,kw,kwh,mins};
+  const kwh=kind==='AC'?need/AC_KEPT:need,mins=stop?stop.mins:chargeMins(session.car,kind,kw,session.from-(drive?drive.kwh/v.battery*100:0),session.to),o={kind,kw,kwh,mins,drive};
   // Some Jolt sites are listed without an operator; seven free kWh a day is Jolt's own offer.
   const jolt=s.op==='JOLT'||/\bjolt\b/i.test(s.cost)||listedPrice(s.cost).freeKwh===7;o.jolt=jolt;
   let r,L;
@@ -1319,7 +1330,7 @@ function refreshCosts(){if(!stations.length)return;current=filtered();renderList
 function showSession(){
  $('sCar').innerHTML=['zeekr','geely'].map(k=>`<option value="${k}">${esc(vTitle(k))}</option>`).join('');$('sCar').value=session.car;
  for(const [id,k] of [['sFrom','from'],['sTo','to'],['sDisc','disc'],['sDiscAt','discAt'],['sJoltFree','joltFree'],['sJoltFee','joltFee']])if(document.activeElement!==$(id))$(id).value=session[k];
- $('sJoltUsed').checked=session.joltUsed===dayKey();
+ $('sJoltUsed').checked=session.joltUsed===dayKey();$('sDrive').checked=session.drive;
  $('sessionLine').innerHTML=`<span>${esc(vTitle(session.car))} · ${sessionOk()?`${session.from}% to ${session.to}%`:'set your charge'}</span><u>Change</u>`;
  const v=getV(session.car),e=v.battery*(session.to-session.from)/100;
  $('sInfo').textContent=sessionOk()?`Adds about ${e.toFixed(0)} kWh${v.use?`, or roughly ${Math.round(e/v.use*100)} km`:''}. Charging times are estimates.`:'Set a target that is higher than your battery now.';
@@ -1413,11 +1424,11 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 /* ---------- filtering & list ---------- */
-let current=[],noSpeed=0;
+let current=[],noSpeed=0,noFit=0;
 function filtered(){
- const q=$('search').value.trim().toLowerCase(),sp=$('speed').value,pl=$('plug').value,pr=$('price').value,op=$('operator').value,rad=radiusKm(),hideDown=$('hideDown').checked;
+ const q=$('search').value.trim().toLowerCase(),sp=$('speed').value,pl=$('plug').value,pr=$('price').value,op=$('operator').value,rad=radiusKm(),hideDown=$('hideDown').checked,hideNofit=$('hideNofit').checked&&pl==='all'&&!onlyFaves;
  const words=q.split(/\s+/).filter(Boolean);
- const out=[];noSpeed=0;
+ const out=[];noSpeed=noFit=0;
  for(const s of stations){
   if(onlyFaves&&!favs.has(String(s.id)))continue;
   if(hideDown&&s.ok===false)continue;
@@ -1429,11 +1440,12 @@ function filtered(){
   s.d=me?km(me,[s.lat,s.lon]):null;
   if(!speedOk(s,sp)){if((!rad||s.d<=rad)&&!s.kw&&sp!=='unknown'&&(!s.c.length||plugOk(s,pl)))noSpeed++;continue}
   if(!plugOk(s,pl))continue;
+  if(hideNofit&&cantFit(s)){if(!rad||s.d<=rad)noFit++;continue}
   out.push(s);
  }
  const sort=$('sort').value;
- if(sort==='cheap'){const now=new Date();out.forEach(s=>{const q=quotes(s,now)[0];s.best=q?.hi??Infinity;s.bestT=q?.mins??1e9})}
- const cmp={cheap:(a,b)=>(a.best===b.best?0:a.best-b.best)||(a.best<Infinity?a.bestT-b.bestT:0)||(me?a.d-b.d:a.t.localeCompare(b.t)),dist:(a,b)=>me?a.d-b.d:a.t.localeCompare(b.t),power:(a,b)=>b.kw-a.kw||(me?a.d-b.d:0),name:(a,b)=>a.t.localeCompare(b.t),verified:(a,b)=>b.verT-a.verT}[sort];
+ if(sort==='cheap'){const now=new Date();out.forEach(s=>{const q=quotes(s,now)[0];s.best=q?.hi??Infinity;s.far=s.best<Infinity&&!!driveTo(s)?.far;s.bestT=q?.mins??1e9})}
+ const cmp={cheap:(a,b)=>((b.best<Infinity)-(a.best<Infinity))||a.far-b.far||(a.best===b.best?0:a.best-b.best)||(a.best<Infinity?a.bestT-b.bestT:0)||(me?a.d-b.d:a.t.localeCompare(b.t)),dist:(a,b)=>me?a.d-b.d:a.t.localeCompare(b.t),power:(a,b)=>b.kw-a.kw||(me?a.d-b.d:0),name:(a,b)=>a.t.localeCompare(b.t),verified:(a,b)=>b.verT-a.verT}[sort];
  return out.sort(cmp);
 }
 // Each charger is one short row with its total; tapping it drops down the rest. Rows left open stay open when the list redraws.
@@ -1443,18 +1455,28 @@ function card(s,i){
  const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity,Q=quotes(s),place=[s.town,s.st].filter(Boolean).join(', ');
  const facts=[s.d!=null?fmtKm(s.d):place,s.kw?s.kw+' kW':'',s.op].filter(Boolean).map(esc).join(' · ');
  const total=Q.length?quoteLines(s,Q).map(({o,time,range,tot})=>`<div><b class="${o.hi==null?'qno':range?'rng':''}">${tot}</b>${o.nofit?'':time}</div>`).join(''):`<div>${priceLabel(s)}</div>`;
- return `<details class="station" data-id="${esc(s.id)}" style="--sc:${colour(s)}"${openRows.has(String(s.id))?' open':''}><summary><div class="sname"><h3>${esc(s.t)}</h3><p>${facts}</p>${s.ok===false?`<p class="down">${esc(statusLabel(s))}</p>`:''}</div><div class="stot">${best?'<span class="qbest">Cheapest</span>':''}${total}</div></summary><div class="sbody"><div class="pills"><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(s.op||'Operator not supplied')}</p><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc([s.addr||(s.near?'Near '+s.near:'Street address not supplied'),place].filter(Boolean).join(', '))}${s.pc?' '+esc(s.pc):''}</p>${Q.length&&Q[0].hi==null?`<p>${Q[0].nofit?'':'No total: '}${esc(Q[0].why)}</p>`:''}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+logBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</div></details>`;
+ return `<details class="station" data-id="${esc(s.id)}" style="--sc:${colour(s)}"${openRows.has(String(s.id))?' open':''}><summary><div class="sname"><h3>${esc(s.t)}</h3><p>${facts}</p>${s.ok===false?`<p class="down">${esc(statusLabel(s))}</p>`:''}</div><div class="stot">${best?'<span class="qbest">Cheapest</span>':''}${total}</div></summary><div class="sbody"><div class="pills"><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(s.op||'Operator not supplied')}</p><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc([s.addr||(s.near?'Near '+s.near:'Street address not supplied'),place].filter(Boolean).join(', '))}${s.pc?' '+esc(s.pc):''}</p>${Q.length&&Q[0].hi==null?`<p>${Q[0].nofit?'':'No total: '}${esc(Q[0].why)}</p>`:''}${Q[0]?.drive&&Q[0].hi!=null?`<p>Total includes ${Q[0].drive.kwh.toFixed(1)} kWh for the drive there, about ${fmtKm(Q[0].drive.km)}.</p>`:''}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+logBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</div></details>`;
 }
 // The Filters button says what is in force, so a closed panel never hides why the list is short.
 const FILTERS={speed:'all',plug:'all',price:'all',operator:'all',radius:'10'};
 function showFilters(){
  const on=Object.keys(FILTERS).filter(id=>$(id).value!==FILTERS[id]),text=id=>$(id).selectedOptions[0]?.textContent||'';
- const parts=[$('search').value.trim()||onlyFaves?'Any distance':text('radius'),...on.filter(id=>id!=='radius').map(text),...($('hideDown').checked?[]:['Not-operational shown'])];
- const changed=on.length>0||!$('hideDown').checked;
+ const parts=[$('search').value.trim()||onlyFaves?'Any distance':text('radius'),...on.filter(id=>id!=='radius').map(text),...($('hideNofit').checked?[]:['Doesn’t-fit shown']),...($('hideDown').checked?[]:['Not-operational shown'])];
+ const changed=on.length>0||!$('hideDown').checked||!$('hideNofit').checked;
  $('filterBtn').innerHTML=`<span><b>Filters</b> · ${parts.map(esc).join(' · ')}</span>`;$('filterBtn').toggleAttribute('data-on',changed);$('resetBtn').classList.toggle('hidden',!changed);
  return changed;
 }
-function resetFilters(){for(const id in FILTERS)$(id).value=FILTERS[id];$('hideDown').checked=true;$('radius').dispatchEvent(new Event('change'))}
+function resetFilters(){for(const id in FILTERS)$(id).value=FILTERS[id];$('hideDown').checked=$('hideNofit').checked=true;saveFilters();$('radius').dispatchEvent(new Event('change'))}
+// Filters and sort order are kept between visits (distance has its own entry). Only the driver's own changes are saved,
+// so "Show all free on the map" does not stick.
+const KEPT=['speed','plug','price','operator','sort'];let keptOp='';
+function saveFilters(){prefs.filters={...Object.fromEntries(KEPT.map(id=>[id,$(id).value])),hideDown:$('hideDown').checked,hideNofit:$('hideNofit').checked};keptOp='';savePrefs()}
+function loadFilters(){
+ const f=prefs.filters;if(!f||typeof f!=='object')return;
+ for(const id of KEPT)if(id!=='operator'&&[...$(id).options].some(o=>o.value===f[id]))$(id).value=f[id];
+ for(const id of ['hideDown','hideNofit'])if(typeof f[id]==='boolean')$(id).checked=f[id];
+ keptOp=typeof f.operator==='string'&&f.operator!=='all'?f.operator:''; // the list of networks is filled in once the stations load
+}
 function emptyHtml(rad){
  if(onlyFaves&&!favs.size)return 'No favourites yet. Tap a charger, then “☆ Save”, to keep it here.';
  if(rad&&current.length)return widerHtml(rad);
@@ -1468,7 +1490,7 @@ function renderList(){
  if(inView()){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
  const page=list.slice(0,shown),known=cheap?list.filter(s=>s.best<Infinity).length:0;
  $('results').innerHTML=page.map((s,i)=>(cheap&&i===known&&sessionOk()?'<h3 class="split">Total price not known</h3>':'')+card(s,i)).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${emptyHtml(rad)}</div>`;
- if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleDateString('en-AU',{dateStyle:'medium'})}`:'';$('status').textContent=`${locNote?locNote+' · ':''}${rad?`${inRad.toLocaleString()} within ${rad} km of you · ${stations.length.toLocaleString()} in Australia`:`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations`}${cheap&&sessionOk()?` · ${known.toLocaleString()} with a price to compare, cheapest first`:''}${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${age}${!me&&!locNote&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
+ if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleDateString('en-AU',{dateStyle:'medium'})}`:'';$('status').textContent=`${locNote?locNote+' · ':''}${rad?`${inRad.toLocaleString()} within ${rad} km of you · ${stations.length.toLocaleString()} in Australia`:`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations`}${cheap&&sessionOk()?` · ${known.toLocaleString()} with a price to compare, cheapest first`:''}${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${noFit?` · ${noFit.toLocaleString()} hidden that don’t fit your car`:''}${me&&session.drive&&sessionOk()?' · totals include the drive there':''}${age}${!me&&!locNote&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
 }
 function widerHtml(rad){
  const near=Math.min(...current.map(s=>s.d)),next=[25,50,100].find(r=>r>rad&&near<=r);
@@ -1545,9 +1567,9 @@ function rebuild(){
  linkPrices();unplaced=stations.length;stations=stations.filter(showable);unplaced-=stations.length;
  dataTime=Math.max(useOcm().t,prefs.osm?useOsmData().t:0);
  const ops=[...new Set(stations.map(s=>s.op).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const keep=$('operator').value;
+ const keep=keptOp||$('operator').value;
  $('operator').innerHTML='<option value="all">All networks</option>'+ops.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
- if(ops.includes(keep))$('operator').value=keep;
+ if(ops.includes(keep)){$('operator').value=keep;keptOp=''}
  render();updateFreeSummary();cacheInfo();
 }
 async function loadOcm(key){
@@ -1664,7 +1686,8 @@ $('refresh').onclick=load;
 $('filterBtn').onclick=()=>{const open=!$('filters').classList.toggle('hidden');$('filterBtn').setAttribute('aria-expanded',open)};
 $('resetBtn').onclick=()=>{resetFilters();$('filterBtn').focus()};
 $('search').addEventListener('input',debounce(render,200));
-['speed','plug','price','operator','sort','hideDown'].forEach(id=>$(id).addEventListener('change',render));
+loadFilters();
+['speed','plug','price','operator','sort','hideDown','hideNofit'].forEach(id=>$(id).addEventListener('change',()=>{saveFilters();render()}));
 // After a search, or on Favourites, the map opens on the chargers listed; otherwise it opens around the driver.
 function fitList(){if(map&&current.length){zoomWaiting=false;map.fitBounds(L.latLngBounds(current.map(s=>[s.lat,s.lon])),{padding:[20,20],maxZoom:15})}}
 $('mapBtn').onclick=()=>{const on=!mapOpen();showMap(on);if(!on)return;if(onlyFaves||$('search').value.trim())fitList();$('resultsTop').scrollIntoView({behavior:'smooth'})};
@@ -1680,16 +1703,16 @@ $('favfilter').onclick=()=>{onlyFaves=!onlyFaves;$('favfilter').textContent=only
 // Ticked when the list is sorted nearest first from the driver's position. Unticking swaps to cheapest, so one of the two stays on.
 let locating=false;
 $('closestBox').onchange=async()=>{const b=$('closestBox');
- if(!b.checked){$('sort').value='cheap';render();return}
+ if(!b.checked){$('sort').value='cheap';saveFilters();render();return}
  const before=$('sort').value;
  if(!me){locating=true;try{await getLocation()}catch(e){locating=false;renderList();toast(e.message+' Closest to me needs your location.',8000);return}locating=false;
   if($('sort').value!==before){renderList();return}}
- locNote='';$('sort').value='dist';render();$('resultsTop').scrollIntoView({behavior:'smooth'})};
-$('cheapBtn').onclick=()=>{const on=$('sort').value!=='cheap';$('sort').value=on?'cheap':'dist';render();if(on)$('resultsTop').scrollIntoView({behavior:'smooth'})};
+ locNote='';$('sort').value='dist';saveFilters();render();$('resultsTop').scrollIntoView({behavior:'smooth'})};
+$('cheapBtn').onclick=()=>{const on=$('sort').value!=='cheap';$('sort').value=on?'cheap':'dist';saveFilters();render();if(on)$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('near').onclick=async()=>{
  selectTab('find');$('near').disabled=true;
  const old=me;me=null;
- try{await getLocation();const ch=$('sort').value==='cheap';if(!ch)$('sort').value='dist';if(map){zoomWaiting=false;map.setView(me,12)}render();toast(ch?'Showing the cheapest near you.':'Sorted by distance from you.')}
+ try{await getLocation();const ch=$('sort').value==='cheap';if(!ch&&$('sort').value!=='dist'){$('sort').value='dist';saveFilters()}if(map){zoomWaiting=false;map.setView(me,12)}render();toast(ch?'Showing the cheapest near you.':'Sorted by distance from you.')}
  catch(e){me=old;toast(e.message)}finally{$('near').disabled=false}
 };
 
@@ -1697,9 +1720,9 @@ $('near').onclick=async()=>{
 const sessionInput=debounce(()=>{
  const pct=(id,k)=>{const n=num(id);if(Number.isFinite(n))session[k]=n};
  for(const [id,k] of [['sFrom','from'],['sTo','to'],['sDisc','disc'],['sJoltFree','joltFree'],['sJoltFee','joltFee']])pct(id,k);
- session.car=$('sCar').value;session.discAt=$('sDiscAt').value;session.joltUsed=$('sJoltUsed').checked?dayKey():'';
+ session.car=$('sCar').value;session.discAt=$('sDiscAt').value;session.drive=$('sDrive').checked;session.joltUsed=$('sJoltUsed').checked?dayKey():'';
  session=cleanSession(session);saveSession();showSession();refreshCosts();refreshTrip()},250);
-['sCar','sFrom','sTo','sDisc','sDiscAt','sJoltFree','sJoltFee','sJoltUsed'].forEach(id=>$(id).addEventListener('input',sessionInput));
+['sCar','sFrom','sTo','sDisc','sDiscAt','sJoltFree','sJoltFee','sJoltUsed','sDrive'].forEach(id=>$(id).addEventListener('input',sessionInput));
 ['sFrom','sTo','sDisc','sJoltFree','sJoltFee'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(showSession,300)));
 // Prices depend on the time, and Jolt's free energy on the day, so refresh both when the app is reopened.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){showSession();refreshCosts()}});
