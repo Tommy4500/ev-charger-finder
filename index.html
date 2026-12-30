@@ -682,8 +682,8 @@ nav button,.btn,button{font:inherit;cursor:pointer;border-radius:10px;border:1px
 button:disabled{opacity:.55;cursor:progress}
 .primary{background:var(--accent)!important;color:var(--onaccent)!important;border-color:var(--accent)!important;font-weight:700}
 nav button{border-color:color-mix(in srgb,var(--c) 45%,var(--line));color:var(--ink)}nav button[aria-selected="true"]{background:var(--c)!important;color:var(--onaccent)!important;border-color:var(--c)!important;font-weight:700}
-[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=log]{--c:var(--green)}[data-tab=free]{--c:var(--amber)}[data-tab=live]{--c:var(--pink)}[data-tab=cost]{--c:var(--teal)}[data-tab=vehicles]{--c:var(--orange)}
-#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#log{--accent:var(--green)}#free{--accent:var(--amber)}#live{--accent:var(--pink)}#cost{--accent:var(--teal)}#vehicles{--accent:var(--orange)}
+[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=log]{--c:var(--green)}[data-tab=live]{--c:var(--pink)}[data-tab=cost]{--c:var(--teal)}[data-tab=vehicles]{--c:var(--orange)}
+#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#log{--accent:var(--green)}#live{--accent:var(--pink)}#cost{--accent:var(--teal)}#vehicles{--accent:var(--orange)}
 .panel>.card,.panel>.filters{border-top:3px solid var(--accent)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .panel{display:none}.panel.active{display:block}
@@ -737,20 +737,19 @@ a{color:var(--green)}
 .qmain{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.qmain b{font-size:24px;color:var(--green)}.qmain .qno{font-size:17px;color:var(--ink)}.qopt+.qopt{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.qopt+.qopt .qmain b{font-size:18px}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
-.slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.slim u{color:var(--green);white-space:nowrap}
-#filterBtn{align-items:center;white-space:normal}#filterBtn[data-on]{border-color:var(--accent)}#filterBtn::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}#filterBtn[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}.fbtns{flex-basis:100%}
+.slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.drop{align-items:center;white-space:normal}#filterBtn[data-on]{border-color:var(--accent)}.drop::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.drop[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}.fbtns{flex-basis:100%}
 .mynote{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;margin:7px 0 0;padding:5px 9px;border-left:3px solid var(--amber);border-radius:6px;background:var(--panel2);color:var(--ink)}dialog textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;resize:vertical}
 #session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
 .scost{margin:4px 0}.stop .scost b{font-size:18px;color:var(--green)}.stop .scost.none b{font-size:14px;color:var(--amber)}.result.gap{border:1px solid var(--amber)}
 .month{border-top:1px solid var(--line)}.month summary{cursor:pointer;padding:12px 0}.month summary b{margin-right:10px}.month summary span{color:var(--muted);font-size:13px}
 .entry{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;margin:0 0 8px;background:var(--panel2);border-radius:10px}.entry strong{font-size:18px;color:var(--green)}.entry .acts{grid-column:1/-1}.entry button{padding:6px 10px;font-size:12px;margin:4px 6px 0 0}
-.reshead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 8px}.reshead h2{font-size:17px;margin:0;scroll-margin-top:85px}#mapBtn{border-color:var(--accent);font-weight:600}#mapWrap{scroll-margin-top:80px}
+.reshead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 8px}.reshead h2{font-size:17px;margin:0;scroll-margin-top:85px}#mapBtn{border-color:var(--accent);font-weight:600}#mapWrap,#addForm{scroll-margin-top:80px}
 details.station{padding:0}.station>summary{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;list-style:none;border-radius:12px}.station>summary::-webkit-details-marker{display:none}
 .station>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.station[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 .sname{flex:1;min-width:0}.sname h3{margin:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.sname p{margin:2px 0 0}.sname .down{color:var(--red);font-weight:600}
 .stot{flex:none;max-width:45%;text-align:right;font-size:12px;color:var(--muted)}.stot b{display:block;font-size:20px;line-height:1.25;color:var(--green)}.stot .rng{font-size:15px}.stot div+div{margin-top:3px}.stot div+div b{font-size:15px}.stot .qno{font-size:14px;color:var(--ink)}.stot .qbest{display:inline-block;font-size:11px;padding:1px 6px}
 .sbody{padding:2px 12px 12px;border-top:1px solid var(--line)}
-@media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
+@media(max-width:520px){#session>.grid .field:first-child{flex-basis:100%}h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
 </head>
 <body>
@@ -760,7 +759,6 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <button role="tab" aria-selected="true" aria-controls="find" id="tab-find" data-tab="find">Find chargers</button>
 <button role="tab" aria-selected="false" aria-controls="trip" id="tab-trip" data-tab="trip" tabindex="-1">Trip planner</button>
 <button role="tab" aria-selected="false" aria-controls="log" id="tab-log" data-tab="log" tabindex="-1">Charging log</button>
-<button role="tab" aria-selected="false" aria-controls="free" id="tab-free" data-tab="free" tabindex="-1">Free charging</button>
 <button role="tab" aria-selected="false" aria-controls="live" id="tab-live" data-tab="live" tabindex="-1">Live status</button>
 <button role="tab" aria-selected="false" aria-controls="cost" id="tab-cost" data-tab="cost" tabindex="-1">Cost calculator</button>
 <button role="tab" aria-selected="false" aria-controls="vehicles" id="tab-vehicles" data-tab="vehicles" tabindex="-1">My vehicles</button>
@@ -773,7 +771,6 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <button id="cheapBtn" aria-pressed="false">↓ Cheapest first</button>
 <label class="tick"><input type="checkbox" id="closestBox"> Closest to me</label>
 <button id="favfilter" aria-pressed="false">★ Favourites</button>
-<button id="addOpen">＋ Add missing charger</button>
 </div>
 <form id="addForm" class="card hidden" autocomplete="off">
 <h2 id="addTitle">Add a missing charger</h2>
@@ -794,8 +791,26 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <div class="row" style="margin-top:12px"><button type="submit" class="primary" id="addSave">Save charger</button><button type="button" id="addCancel">Cancel</button></div>
 <p class="note">Saved in this browser only, and included in “Back up”. To share it with every driver, also <a href="https://openchargemap.org/site/poi/add" target="_blank" rel="noopener">add it to Open Charge Map ↗</a>.</p>
 </form>
-<button type="button" id="sessionLine" class="slim"></button>
-<button type="button" id="filterBtn" class="slim" aria-expanded="false" aria-controls="filters"></button>
+<button type="button" id="sessionLine" class="slim drop" aria-expanded="false" aria-controls="session"></button>
+<div class="card hidden" id="session">
+<div class="grid">
+<div class="field"><label for="sCar">Cost and time for</label><select id="sCar"></select></div>
+<div class="field"><label for="sFrom">Battery now (%)</label><input id="sFrom" type="number" inputmode="numeric" min="0" max="100"></div>
+<div class="field"><label for="sTo">Charge to (%)</label><input id="sTo" type="number" inputmode="numeric" min="0" max="100"></div>
+</div>
+<div class="status" id="sInfo" role="status" aria-live="polite"></div>
+<label class="check"><input type="checkbox" id="sDrive"> Count the drive there in each total</label>
+<label class="check"><input type="checkbox" id="sJoltUsed"> I’ve used today’s free Jolt energy</label>
+<details><summary>My discounts and fees</summary>
+<div class="grid">
+<div class="field"><label for="sDisc">Chargefox member discount (%)</label><input id="sDisc" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="sDiscAt">Take it off at</label><select id="sDiscAt"><option value="club">Motoring club sites (RAA, NRMA, RACV…)</option><option value="all">All Chargefox sites</option></select></div>
+<div class="field"><label for="sJoltFree">Jolt free energy a day (kWh)</label><input id="sJoltFree" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="sJoltFee">Jolt session fee ($)</label><input id="sJoltFee" type="number" inputmode="decimal" min="0" max="50" step="any"></div>
+</div></details>
+<button type="button" class="primary" id="sDone" style="margin-top:8px">Done</button>
+</div>
+<button type="button" id="filterBtn" class="slim drop" aria-expanded="false" aria-controls="filters"></button>
 <div id="filters" class="filters hidden">
 <label>Speed<select id="speed"><option value="all">All speeds</option><option value="ac">AC / destination</option><option value="dc">DC 50+ kW</option><option value="rapid">Rapid 150+ kW</option><option value="ultra">Ultra 250+ kW</option><option value="unknown">Speed not recorded</option></select></label>
 <label>Plug<select id="plug"><option value="all">Any plug</option><option value="mine">Fits my cars (CCS2 / Type 2)</option><option value="ccs2">CCS2 (DC)</option><option value="type2">Type 2 (AC)</option><option value="chademo">CHAdeMO</option></select></label>
@@ -853,13 +868,6 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <p class="small">Saved on this device only. “Back up” in Settings includes it.</p></div>
 </section>
 
-<!-- FREE -->
-<section id="free" class="panel" role="tabpanel" aria-labelledby="tab-free">
-<div class="card"><h2>Free charging finder</h2><p class="muted">Shows stations whose record explicitly says charging is free (for example “Free” or “$0.00”). Missing prices are never assumed to be free, and records that mention free but also list a price are shown as “check conditions”.</p>
-<div class="row"><button class="primary" id="freeNear">Free stations near me</button><button id="freeLoad">Show all free on the map</button></div>
-<div id="freeResults" class="status" role="status" aria-live="polite"></div><div id="freeList" class="list"></div></div>
-</section>
-
 <!-- LIVE -->
 <section id="live" class="panel" role="tabpanel" aria-labelledby="tab-live">
 <div class="card"><h2>Live charger availability</h2>
@@ -896,30 +904,12 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 
 <!-- VEHICLES -->
 <section id="vehicles" class="panel" role="tabpanel" aria-labelledby="tab-vehicles">
-<div class="card" id="session">
-<h2>Your next charge</h2>
-<div class="grid">
-<div class="field"><label for="sCar">Cost and time for</label><select id="sCar"></select></div>
-<div class="field"><label for="sFrom">Battery now (%)</label><input id="sFrom" type="number" inputmode="numeric" min="0" max="100"></div>
-<div class="field"><label for="sTo">Charge to (%)</label><input id="sTo" type="number" inputmode="numeric" min="0" max="100"></div>
-</div>
-<div class="status" id="sInfo" role="status" aria-live="polite"></div>
-<label class="check"><input type="checkbox" id="sDrive"> Count the drive there in each total</label>
-<label class="check"><input type="checkbox" id="sJoltUsed"> I’ve used today’s free Jolt energy</label>
-<details><summary>My discounts and fees</summary>
-<div class="grid">
-<div class="field"><label for="sDisc">Chargefox member discount (%)</label><input id="sDisc" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
-<div class="field"><label for="sDiscAt">Take it off at</label><select id="sDiscAt"><option value="club">Motoring club sites (RAA, NRMA, RACV…)</option><option value="all">All Chargefox sites</option></select></div>
-<div class="field"><label for="sJoltFree">Jolt free energy a day (kWh)</label><input id="sJoltFree" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
-<div class="field"><label for="sJoltFee">Jolt session fee ($)</label><input id="sJoltFee" type="number" inputmode="decimal" min="0" max="50" step="any"></div>
-</div></details>
-<button type="button" class="primary" id="sDone" style="margin-top:8px">Show chargers</button>
-</div>
 <div class="card"><h2>Your vehicle profiles</h2><p class="muted">Pre-filled with published Australian specifications so the planner works straight away. Consumption is derived from the official WLTP figure, which is usually optimistic on the highway; replace it with your own trip-computer average when you have one.</p>
 <div class="two" id="vehicleCards"></div><div id="vehicleSaved" class="status" role="status" aria-live="polite"></div></div>
 </section>
 
 <details class="card" id="settings"><summary style="cursor:pointer;font-weight:700">Settings &amp; data sources</summary>
+<div class="row" style="margin:12px 0"><button id="addOpen">＋ Add missing charger</button></div>
 <p class="note">Station locations come from Open Charge Map, a community-maintained database. No open source has every charger, so the app combines Open Charge Map, OpenStreetMap (ODbL) and the lists that Chargefox, Ampol and bp publish, and shows a site found twice once. An API key is optional: it fetches Open Charge Map's newest records. Map tiles © OpenStreetMap contributors. Route planning uses the public OSRM demo router and OpenStreetMap Nominatim geocoder.</p>
 <div class="field"><label for="apiKey">Open Charge Map API key (optional, saved in this browser only)</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
 <button class="primary" id="saveKey" style="margin-top:8px">Save key &amp; load stations</button>
@@ -976,7 +966,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.14.0';
+const APP_VERSION='5.15.0';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes',log:'evcf-log'};
 const PAGE=60;
@@ -1331,7 +1321,7 @@ function showSession(){
  $('sCar').innerHTML=['zeekr','geely'].map(k=>`<option value="${k}">${esc(vTitle(k))}</option>`).join('');$('sCar').value=session.car;
  for(const [id,k] of [['sFrom','from'],['sTo','to'],['sDisc','disc'],['sDiscAt','discAt'],['sJoltFree','joltFree'],['sJoltFee','joltFee']])if(document.activeElement!==$(id))$(id).value=session[k];
  $('sJoltUsed').checked=session.joltUsed===dayKey();$('sDrive').checked=session.drive;
- $('sessionLine').innerHTML=`<span>${esc(vTitle(session.car))} · ${sessionOk()?`${session.from}% to ${session.to}%`:'set your charge'}</span><u>Change</u>`;
+ $('sessionLine').innerHTML=`<span><b>${esc(vTitle(session.car))}</b> · ${sessionOk()?`${session.from}% to ${session.to}%`:'set your charge'}</span>`;
  const v=getV(session.car),e=v.battery*(session.to-session.from)/100;
  $('sInfo').textContent=sessionOk()?`Adds about ${e.toFixed(0)} kWh${v.use?`, or roughly ${Math.round(e/v.use*100)} km`:''}. Charging times are estimates.`:'Set a target that is higher than your battery now.';
 }
@@ -1467,8 +1457,7 @@ function showFilters(){
  return changed;
 }
 function resetFilters(){for(const id in FILTERS)$(id).value=FILTERS[id];$('hideDown').checked=$('hideNofit').checked=true;saveFilters();$('radius').dispatchEvent(new Event('change'))}
-// Filters and sort order are kept between visits (distance has its own entry). Only the driver's own changes are saved,
-// so "Show all free on the map" does not stick.
+// Filters and sort order are kept between visits (distance has its own entry). Only the driver's own changes are saved.
 const KEPT=['speed','plug','price','operator','sort'];let keptOp='';
 function saveFilters(){prefs.filters={...Object.fromEntries(KEPT.map(id=>[id,$(id).value])),hideDown:$('hideDown').checked,hideNofit:$('hideNofit').checked};keptOp='';savePrefs()}
 function loadFilters(){
@@ -1570,7 +1559,7 @@ function rebuild(){
  const keep=keptOp||$('operator').value;
  $('operator').innerHTML='<option value="all">All networks</option>'+ops.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
  if(ops.includes(keep)){$('operator').value=keep;keptOp=''}
- render();updateFreeSummary();cacheInfo();
+ render();cacheInfo();
 }
 async function loadOcm(key){
  const u='https://api.openchargemap.io/v3/poi/?output=json&countrycode=AU&maxresults=10000&compact=false&verbose=false&client=EVChargeFinder';
@@ -1688,9 +1677,9 @@ $('resetBtn').onclick=()=>{resetFilters();$('filterBtn').focus()};
 $('search').addEventListener('input',debounce(render,200));
 loadFilters();
 ['speed','plug','price','operator','sort','hideDown','hideNofit'].forEach(id=>$(id).addEventListener('change',()=>{saveFilters();render()}));
-// After a search, or on Favourites, the map opens on the chargers listed; otherwise it opens around the driver.
+// After a search, on Favourites or with no distance limit, the map opens on the chargers listed; otherwise it opens around the driver.
 function fitList(){if(map&&current.length){zoomWaiting=false;map.fitBounds(L.latLngBounds(current.map(s=>[s.lat,s.lon])),{padding:[20,20],maxZoom:15})}}
-$('mapBtn').onclick=()=>{const on=!mapOpen();showMap(on);if(!on)return;if(onlyFaves||$('search').value.trim())fitList();$('resultsTop').scrollIntoView({behavior:'smooth'})};
+$('mapBtn').onclick=()=>{const on=!mapOpen();showMap(on);if(!on)return;if(onlyFaves||$('search').value.trim()||$('radius').value==='all')fitList();$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('inView').addEventListener('change',()=>{current=filtered();shown=PAGE;renderList()});
 $('radius').value=prefs.radius;if(!$('radius').value)$('radius').value='10';
 $('radius').addEventListener('change',async()=>{
@@ -1726,8 +1715,9 @@ const sessionInput=debounce(()=>{
 ['sFrom','sTo','sDisc','sJoltFree','sJoltFee'].forEach(id=>$(id).addEventListener('change',()=>setTimeout(showSession,300)));
 // Prices depend on the time, and Jolt's free energy on the day, so refresh both when the app is reopened.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){showSession();refreshCosts()}});
-$('sessionLine').onclick=()=>{selectTab('vehicles');scrollTo(0,0);$('sFrom').focus({preventScroll:true});$('sFrom').select()};
-$('sDone').onclick=()=>{selectTab('find');scrollTo(0,0)};
+$('sessionLine').onclick=()=>showCharge($('session').classList.contains('hidden'));
+function showCharge(on){$('session').classList.toggle('hidden',!on);$('sessionLine').setAttribute('aria-expanded',on)}
+$('sDone').onclick=()=>{showCharge(false);$('sessionLine').focus()};
 let noting=null;
 function openNote(id){const s=byId(id);if(!s)return;const r=noteFor.get(String(id));noting={s,r};$('nTitle').textContent=s.t;$('nByo').checked=!!r?.byo;$('nText').value=r?.n||'';$('nRemove').classList.toggle('hidden',!r);$('noteDlg').showModal()}
 // Updates the note wherever that charger is on screen: the list, the map, the free finder and the trip planner.
@@ -1820,18 +1810,6 @@ function renderLog(){
  $('logMonths').innerHTML=all.length?[...by].map(([m,L],i)=>{const t=logSum(L);return `<details class="month" data-month="${m}"${(had?open.has(m)||L.some(e=>e.u>Date.now()-2000):i===0)?' open':''}><summary><b>${monthName(m)}</b><span>${dollars(t.paid)} · ${kw(t.kwh)} · ${t.n} charge${t.n>1?'s':''}</span></summary>${L.map(e=>`<div class="entry"><div><b>${esc(e.name)}</b><div class="small">${new Date(e.d+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})} · ${e.kwh} kWh · ${cents(e.paid/e.kwh)}/kWh</div></div><strong>${dollars(e.paid)}</strong><div class="acts"><button data-logedit="${e.id}">Edit</button><button data-logdel="${e.id}">Delete</button></div></div>`).join('')}</details>`}).join(''):'<p class="muted">Nothing logged yet. Tap “Log charge” on any charger to add what you paid.</p>'}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderLog()});
 renderLog();
-
-/* ---------- free tab ---------- */
-function updateFreeSummary(){const n=stations.filter(s=>s.price==='free').length,c=stations.filter(s=>s.price==='cond').length;$('freeResults').textContent=stations.length?`${n} records explicitly list free charging; ${c} more mention free with conditions.`:'Load station data first (Settings at the bottom of the page).'}
-$('freeLoad').onclick=()=>{$('price').value='free';$('radius').value='all';selectTab('find');render();showMap(true);fitList();$('mapWrap').scrollIntoView({behavior:'smooth'})};
-$('freeNear').onclick=async()=>{
- if(!stations.length){updateFreeSummary();return}
- $('freeNear').disabled=true;$('freeResults').textContent='Getting your location…';
- try{await getLocation()}catch(e){$('freeResults').textContent=e.message;$('freeNear').disabled=false;return}
- const list=stations.filter(s=>s.price==='free'&&s.ok!==false).map(s=>(s.d=km(me,[s.lat,s.lon]),s)).sort((a,b)=>a.d-b.d).slice(0,20);
- $('freeResults').textContent=list.length?`The ${list.length} nearest free-listed stations (nearest is ${fmtKm(list[0].d)} away):`:'No free-listed stations found in the loaded data.';
- $('freeList').innerHTML=list.map(s=>card(s)).join('');$('freeNear').disabled=false;
-};
 
 /* ---------- vehicles ---------- */
 const SPECS={
