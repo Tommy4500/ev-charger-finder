@@ -682,9 +682,9 @@ nav button,.btn,button{font:inherit;cursor:pointer;border-radius:10px;border:1px
 button:disabled{opacity:.55;cursor:progress}
 .primary{background:var(--accent)!important;color:var(--onaccent)!important;border-color:var(--accent)!important;font-weight:700}
 nav button{border-color:color-mix(in srgb,var(--c) 45%,var(--line));color:var(--ink)}nav button[aria-selected="true"]{background:var(--c)!important;color:var(--onaccent)!important;border-color:var(--c)!important;font-weight:700}
-[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=log]{--c:var(--green)}[data-tab=live]{--c:var(--pink)}[data-tab=cost]{--c:var(--teal)}[data-tab=vehicles]{--c:var(--orange)}
-#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#log{--accent:var(--green)}#live{--accent:var(--pink)}#cost{--accent:var(--teal)}#vehicles{--accent:var(--orange)}
-.panel>.card,.panel>.filters{border-top:3px solid var(--accent)}
+[data-tab=find]{--c:var(--blue)}[data-tab=trip]{--c:var(--purple)}[data-tab=log]{--c:var(--green)}[data-tab=vehicles]{--c:var(--orange)}
+#find{--accent:var(--blue)}#trip{--accent:var(--purple)}#log{--accent:var(--green)}#vehicles{--accent:var(--orange)}
+.panel>.card,.panel>.sub>.card,.panel>.filters{border-top:3px solid var(--accent)}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .panel{display:none}.panel.active{display:block}
 .toolbar,.filters,.grid,.row{display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end}.toolbar{margin:2px 0 10px}
@@ -740,7 +740,7 @@ a{color:var(--green)}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
 .slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.drop{align-items:center;white-space:normal}#filterBtn[data-on]{border-color:var(--accent)}.drop::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.drop[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}.fbtns{flex-basis:100%}
 .mynote{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;margin:7px 0 0;padding:5px 9px;border-left:3px solid var(--amber);border-radius:6px;background:var(--panel2);color:var(--ink)}dialog textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;resize:vertical}
-#session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
+#session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,#live summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
 .scost{margin:4px 0}.stop .scost b{font-size:18px;color:var(--green)}.stop .scost.none b{font-size:14px;color:var(--amber)}.result.gap{border:1px solid var(--amber)}
 .month{border-top:1px solid var(--line)}.month summary{cursor:pointer;padding:12px 0}.month summary b{margin-right:10px}.month summary span{color:var(--muted);font-size:13px}
 .entry{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;margin:0 0 8px;background:var(--panel2);border-radius:10px}.entry strong{font-size:18px;color:var(--green)}.entry .acts{grid-column:1/-1}.entry button{padding:6px 10px;font-size:12px;margin:4px 6px 0 0}
@@ -750,7 +750,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 .sname{flex:1;min-width:0}.sname h3{margin:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.sname p{margin:2px 0 0}.sname .down{color:var(--red);font-weight:600}
 .stot{flex:none;max-width:45%;text-align:right;font-size:12px;color:var(--muted)}.stot b{display:block;font-size:20px;line-height:1.25;color:var(--green)}.stot .rng{font-size:15px}.stot div+div{margin-top:3px}.stot div+div b{font-size:15px}.stot .qno{font-size:14px;color:var(--ink)}.stot .qbest{display:inline-block;font-size:11px;padding:1px 6px}
 .sbody{padding:2px 12px 12px;border-top:1px solid var(--line)}
-@media(max-width:520px){#session>.grid .field:first-child{flex-basis:100%}h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
+#settings button{white-space:normal;text-align:left}@media(max-width:520px){nav{gap:5px}nav button{flex:1 0 auto;padding:10px 6px;font-size:13px;text-align:center}#session>.grid .field:first-child{flex-basis:100%}h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
 </head>
 <body>
@@ -760,8 +760,6 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <button role="tab" aria-selected="true" aria-controls="find" id="tab-find" data-tab="find">Find chargers</button>
 <button role="tab" aria-selected="false" aria-controls="trip" id="tab-trip" data-tab="trip" tabindex="-1">Trip planner</button>
 <button role="tab" aria-selected="false" aria-controls="log" id="tab-log" data-tab="log" tabindex="-1">Charging log</button>
-<button role="tab" aria-selected="false" aria-controls="live" id="tab-live" data-tab="live" tabindex="-1">Live status</button>
-<button role="tab" aria-selected="false" aria-controls="cost" id="tab-cost" data-tab="cost" tabindex="-1">Cost calculator</button>
 <button role="tab" aria-selected="false" aria-controls="vehicles" id="tab-vehicles" data-tab="vehicles" tabindex="-1">My vehicles</button>
 </nav>
 
@@ -837,6 +835,8 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 
 <!-- TRIP -->
 <section id="trip" class="panel" role="tabpanel" aria-labelledby="tab-trip">
+<div class="seg" role="group" aria-label="Trip planner sections"><button type="button" id="segTrip" aria-pressed="true">Plan a trip</button><button type="button" id="segCost" aria-pressed="false">Cost calculator</button></div>
+<div id="tripPlan" class="sub">
 <div class="card"><h2>Trip charging planner</h2>
 <p class="muted">Enter a start and destination to get the driving route, energy estimate and suggested fast-charging stops from the loaded station data. Suggested stops are estimates: they are not reservations and do not include live availability.</p>
 <div class="grid">
@@ -860,31 +860,8 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <div id="tripMapWrap" class="hidden"><div id="tripMap" class="map" role="region" aria-label="Route map"></div></div>
 <div id="tripOutput" class="hidden"></div>
 </div>
-</section>
-
-<!-- LOG -->
-<section id="log" class="panel" role="tabpanel" aria-labelledby="tab-log">
-<div class="card"><h2>Charging log</h2><div class="metrics" id="logNow"></div><div id="logMonths"></div>
-<p class="small">Saved on this device only. “Back up” in Settings includes it.</p></div>
-</section>
-
-<!-- LIVE -->
-<section id="live" class="panel" role="tabpanel" aria-labelledby="tab-live">
-<div class="card"><h2>Live charger availability</h2>
-<p class="muted">A national live-status source is available through the Electric Vehicle Council's Charge@Large service. Its public website describes live connector-level status from participating charging networks, but does not publish a general developer API for this app to call directly.</p>
-<div class="row">
-<a class="btn primary" href="https://chargeatlarge.app/" target="_blank" rel="noopener">Open Charge@Large ↗</a>
-<a class="btn" href="https://electricvehiclecouncil.com.au/chargelarge/" target="_blank" rel="noopener">How its live data works ↗</a>
 </div>
-<div class="result"><b>Participating network coverage</b><br><span class="small">The EVC lists ChargeN’Go, Exploren, Charge Hub, Sonic Charge, Wevolt, AGL EV Charging, ChargeBoss, Noodoe, EVX and Everty as onboarded at various launch/update points. Coverage can change; not every Australian charger is included.</span></div>
-<div class="result"><b>Other network-specific live status</b><br><span class="small">Chargefox provides live Available / In use / Out of order status in its own app. Use the operator's app as the final check before travelling.</span><p><a href="https://support.chargefox.com/hc/en-au/articles/15749970580751-Finding-Stations-and-Checking-Station-Availability-in-the-Chargefox-App" target="_blank" rel="noopener">Chargefox availability guidance ↗</a></p></div>
-<div class="result"><b>Exploren</b><br><span class="small">Exploren runs its own DC sites and also powers chargers for councils and businesses, so its sites are often listed under the host's name in open data. Exploren is part of Charge@Large, and also has its own charger map and app.</span><p><a href="https://exploren.com.au/find-a-charger/" target="_blank" rel="noopener">Exploren charger map ↗</a> · <a href="https://apps.apple.com/au/app/exploren/id1561000164" target="_blank" rel="noopener">iPhone app ↗</a> · <a href="https://play.google.com/store/apps/details?id=au.com.exploren.cp.app" target="_blank" rel="noopener">Android app ↗</a></p></div>
-<p class="note">This app does not scrape private app endpoints or claim live status without an authorised feed. A future direct integration requires the relevant provider to grant developer/API access.</p>
-</div>
-</section>
-
-<!-- COST -->
-<section id="cost" class="panel" role="tabpanel" aria-labelledby="tab-cost">
+<div id="cost" class="sub hidden">
 <div class="card"><h2>Charging cost calculator</h2><p class="muted">Pick a vehicle and battery range to work out the energy, or type the kWh yourself.</p>
 <div class="grid">
 <div class="field"><label for="costVehicle">Vehicle</label><select id="costVehicle"><option value="zeekr">Zeekr 7X Performance</option><option value="geely">Geely EX2</option><option value="custom">Custom (type kWh)</option></select></div>
@@ -900,6 +877,13 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <div class="field"><label for="compareKwh">Energy (kWh)</label><input id="compareKwh" type="number" inputmode="decimal" value="50"></div>
 </div><button id="compare" style="margin-top:10px">Compare prices</button><div id="compareOut" class="result hidden" role="status" aria-live="polite"></div></div>
 </div>
+</div>
+</section>
+
+<!-- LOG -->
+<section id="log" class="panel" role="tabpanel" aria-labelledby="tab-log">
+<div class="card"><h2>Charging log</h2><div class="metrics" id="logNow"></div><div id="logMonths"></div>
+<p class="small">Saved on this device only. “Back up” in Settings includes it.</p></div>
 </section>
 
 <!-- VEHICLES -->
@@ -910,6 +894,17 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 
 <details class="card" id="settings"><summary style="cursor:pointer;font-weight:700">Settings &amp; data sources</summary>
 <div class="row" style="margin:12px 0"><button id="addOpen">＋ Add missing charger</button></div>
+<details id="live"><summary>Live charger status</summary>
+<p class="muted">A national live-status source is available through the Electric Vehicle Council's Charge@Large service. Its public website describes live connector-level status from participating charging networks, but does not publish a general developer API for this app to call directly.</p>
+<div class="row">
+<a class="btn primary" href="https://chargeatlarge.app/" target="_blank" rel="noopener">Open Charge@Large ↗</a>
+<a class="btn" href="https://electricvehiclecouncil.com.au/chargelarge/" target="_blank" rel="noopener">How its live data works ↗</a>
+</div>
+<div class="result"><b>Participating network coverage</b><br><span class="small">The EVC lists ChargeN’Go, Exploren, Charge Hub, Sonic Charge, Wevolt, AGL EV Charging, ChargeBoss, Noodoe, EVX and Everty as onboarded at various launch/update points. Coverage can change; not every Australian charger is included.</span></div>
+<div class="result"><b>Other network-specific live status</b><br><span class="small">Chargefox provides live Available / In use / Out of order status in its own app. Use the operator's app as the final check before travelling.</span><p><a href="https://support.chargefox.com/hc/en-au/articles/15749970580751-Finding-Stations-and-Checking-Station-Availability-in-the-Chargefox-App" target="_blank" rel="noopener">Chargefox availability guidance ↗</a></p></div>
+<div class="result"><b>Exploren</b><br><span class="small">Exploren runs its own DC sites and also powers chargers for councils and businesses, so its sites are often listed under the host's name in open data. Exploren is part of Charge@Large, and also has its own charger map and app.</span><p><a href="https://exploren.com.au/find-a-charger/" target="_blank" rel="noopener">Exploren charger map ↗</a> · <a href="https://apps.apple.com/au/app/exploren/id1561000164" target="_blank" rel="noopener">iPhone app ↗</a> · <a href="https://play.google.com/store/apps/details?id=au.com.exploren.cp.app" target="_blank" rel="noopener">Android app ↗</a></p></div>
+<p class="note">This app does not scrape private app endpoints or claim live status without an authorised feed. A future direct integration requires the relevant provider to grant developer/API access.</p>
+</details>
 <p class="note">Station locations come from Open Charge Map, a community-maintained database. No open source has every charger, so the app combines Open Charge Map, OpenStreetMap (ODbL) and the lists that Chargefox, Ampol and bp publish, and shows a site found twice once. An API key is optional: it fetches Open Charge Map's newest records. Map tiles © OpenStreetMap contributors. Route planning uses the public OSRM demo router and OpenStreetMap Nominatim geocoder.</p>
 <div class="field"><label for="apiKey">Open Charge Map API key (optional, saved in this browser only)</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your API key"></div>
 <button class="primary" id="saveKey" style="margin-top:8px">Save key &amp; load stations</button>
@@ -919,7 +914,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <div class="row" style="align-items:center"><div class="field" style="max-width:240px"><label for="theme">Colour theme</label><select id="theme"><option value="dark">Colourful dark</option><option value="light">Light</option></select></div><label class="check"><input type="checkbox" id="darkTiles"> Dark map style</label></div>
 <div class="row"><button id="exportData">Back up favourites, vehicles, my chargers, prices, notes &amp; log</button><button id="importBtn">Restore backup</button><input type="file" id="importFile" accept="application/json" class="hidden"><button id="clearCache">Clear saved station data</button></div>
 <p class="note">Listed prices can be old. Check the price and live plug status in the network’s app before you go.</p>
-<p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use the Live status tab for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
+<p class="note">Important: the community dataset generally provides station locations and reported status, not guaranteed live connector occupancy. Use “Live charger status” above for Charge@Large and network-specific live-status options. Current tariffs and live availability are not consistently available from all Australian networks. “Reported operational” is not the same as “plug available now”. Check the operator app before travelling.</p>
 <p class="small">Version <span id="ver"></span></p>
 </details>
 <footer>Station data: Open Charge Map (CC BY 4.0), OpenStreetMap contributors (ODbL), AllThePlaces (CC0) and Overture Maps Foundation (CDLA Permissive 2.0). Postcodes and nearest streets: incorporates or developed using G-NAF © Geoscape Australia licensed by the Commonwealth of Australia under the Open Geo-coded National Address File (G-NAF) End User Licence Agreement. Map: © OpenStreetMap contributors. Routing: OSRM. Favourites, saved prices, notes, your charging log, vehicle settings and a copy of the station data are stored on this device so the app opens offline.</footer>
@@ -967,7 +962,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.16.0';
+const APP_VERSION='5.17.0';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes',log:'evcf-log'};
 const PAGE=60;
@@ -1646,10 +1641,15 @@ async function cacheInfo(){
 
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll('[role=tab]')];
+function showCost(on){
+ $('cost').classList.toggle('hidden',!on);$('tripPlan').classList.toggle('hidden',on);$('segCost').setAttribute('aria-pressed',on);$('segTrip').setAttribute('aria-pressed',!on);
+ if(history.replaceState)history.replaceState(null,'',on?'#cost':'#trip');if(!on&&tripMap)tripMap.invalidateSize();
+}
+$('segCost').onclick=()=>showCost(true);$('segTrip').onclick=()=>showCost(false);
 function selectTab(id,focus){
  tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
- if(history.replaceState)history.replaceState(null,'','#'+id);
+ if(history.replaceState)history.replaceState(null,'','#'+(id==='trip'&&!$('cost').classList.contains('hidden')?'cost':id));
  setTimeout(()=>{if(id==='find'&&map&&mapOpen()){map.invalidateSize();if(zoomWaiting)zoomRadius()}if(id==='trip'&&tripMap)tripMap.invalidateSize()},50);
 }
 tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t.dataset.tab);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();selectTab(tabs[(i+d+tabs.length)%tabs.length].dataset.tab,true)}}});
@@ -2039,6 +2039,9 @@ initMap();renderVehicles();syncCost();
 if(map){['pointerdown','wheel'].forEach(t=>$('map').addEventListener(t,()=>{mapTouched=true},{passive:true}));map.on('popupopen',()=>{mapTouched=true})}
 locateForRadius().then(()=>{if(!mapTouched)zoomRadius()});
 const startTab=location.hash.slice(1);if(tabs.some(t=>t.dataset.tab===startTab))selectTab(startTab);
+// Links saved before these two stopped being tabs of their own.
+else if(startTab==='cost'){showCost(true);selectTab('trip')}
+else if(startTab==='live'){$('settings').open=$('live').open=true;$('live').scrollIntoView()}
 (async()=>{
  // Bundled station file: works without an API key, and is kept on the device for offline use.
  try{const b=window.EVCF_BUNDLE;if(b)idb.get('bundle').then(o=>o?.date===b.date||idb.set('bundle',b)).catch(()=>{});bundle=b||await idb.get('bundle')||null;
