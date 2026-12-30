@@ -738,6 +738,7 @@ a{color:var(--green)}
 .qbest{background:var(--green);color:var(--panel);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;align-self:center}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:#000a}dialog h2{font-size:17px;margin:0 0 4px}dialog .field{margin-top:10px}dialog input,dialog select{width:100%;box-sizing:border-box}
 .slim{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 13px;margin:10px 0;font-size:14px}.slim u{color:var(--green);white-space:nowrap}
+#filterBtn{align-items:center;white-space:normal}#filterBtn[data-on]{border-color:var(--accent)}#filterBtn::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}#filterBtn[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}.fbtns{flex-basis:100%}
 .mynote{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;margin:7px 0 0;padding:5px 9px;border-left:3px solid var(--amber);border-radius:6px;background:var(--panel2);color:var(--ink)}dialog textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;resize:vertical}
 #session .field{flex:1 1 90px;min-width:0}#session>.grid .field:first-child{flex:2 1 240px}#session summary,dialog summary{cursor:pointer;padding:8px 0}#session select,#session input:not([type=checkbox]){width:100%;box-sizing:border-box}
 .scost{margin:4px 0}.stop .scost b{font-size:18px;color:var(--green)}.stop .scost.none b{font-size:14px;color:var(--amber)}.result.gap{border:1px solid var(--amber)}
@@ -769,7 +770,6 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <section id="find" class="panel active" role="tabpanel" aria-labelledby="tab-find">
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search suburb, postcode, station or operator…" aria-label="Search stations">
-<button class="primary" id="refresh">Refresh stations</button>
 <button id="cheapBtn" aria-pressed="false">↓ Cheapest first</button>
 <label class="tick"><input type="checkbox" id="closestBox"> Closest to me</label>
 <button id="favfilter" aria-pressed="false">★ Favourites</button>
@@ -795,7 +795,8 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <p class="note">Saved in this browser only, and included in “Back up”. To share it with every driver, also <a href="https://openchargemap.org/site/poi/add" target="_blank" rel="noopener">add it to Open Charge Map ↗</a>.</p>
 </form>
 <button type="button" id="sessionLine" class="slim"></button>
-<div class="filters">
+<button type="button" id="filterBtn" class="slim" aria-expanded="false" aria-controls="filters"></button>
+<div id="filters" class="filters hidden">
 <label>Speed<select id="speed"><option value="all">All speeds</option><option value="ac">AC / destination</option><option value="dc">DC 50+ kW</option><option value="rapid">Rapid 150+ kW</option><option value="ultra">Ultra 250+ kW</option><option value="unknown">Speed not recorded</option></select></label>
 <label>Plug<select id="plug"><option value="all">Any plug</option><option value="mine">Fits my cars (CCS2 / Type 2)</option><option value="ccs2">CCS2 (DC)</option><option value="type2">Type 2 (AC)</option><option value="chademo">CHAdeMO</option></select></label>
 <label>Price<select id="price"><option value="all">Any price</option><option value="free">Free only</option><option value="priced">Price listed</option></select></label>
@@ -805,6 +806,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <div style="display:flex;flex-direction:column;gap:0">
 <label class="check"><input type="checkbox" id="hideDown" checked> Hide reported not-operational</label>
 </div>
+<div class="row fbtns"><button type="button" id="resetBtn" class="hidden">Reset filters</button><button type="button" id="refresh">Refresh stations</button></div>
 </div>
 <p class="small" style="margin:8px 2px 0">Listed prices can be old. Check the price and live plug status in the network’s app before you go.</p>
 <div class="status" id="status" role="status" aria-live="polite">Loading Australian chargers…</div>
@@ -972,7 +974,7 @@ details.station{padding:0}.station>summary{display:flex;align-items:center;gap:1
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.12.0';
+const APP_VERSION='5.13.0';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes',log:'evcf-log'};
 const PAGE=60;
@@ -1443,12 +1445,29 @@ function card(s,i){
  const total=Q.length?quoteLines(s,Q).map(({o,time,range,tot})=>`<div><b class="${o.hi==null?'qno':range?'rng':''}">${tot}</b>${o.nofit?'':time}</div>`).join(''):`<div>${priceLabel(s)}</div>`;
  return `<details class="station" data-id="${esc(s.id)}" style="--sc:${colour(s)}"${openRows.has(String(s.id))?' open':''}><summary><div class="sname"><h3>${esc(s.t)}</h3><p>${facts}</p>${s.ok===false?`<p class="down">${esc(statusLabel(s))}</p>`:''}</div><div class="stot">${best?'<span class="qbest">Cheapest</span>':''}${total}</div></summary><div class="sbody"><div class="pills"><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(s.op||'Operator not supplied')}</p><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc([s.addr||(s.near?'Near '+s.near:'Street address not supplied'),place].filter(Boolean).join(', '))}${s.pc?' '+esc(s.pc):''}</p>${Q.length&&Q[0].hi==null?`<p>${Q[0].nofit?'':'No total: '}${esc(Q[0].why)}</p>`:''}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+logBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</div></details>`;
 }
+// The Filters button says what is in force, so a closed panel never hides why the list is short.
+const FILTERS={speed:'all',plug:'all',price:'all',operator:'all',radius:'10'};
+function showFilters(){
+ const on=Object.keys(FILTERS).filter(id=>$(id).value!==FILTERS[id]),text=id=>$(id).selectedOptions[0]?.textContent||'';
+ const parts=[$('search').value.trim()||onlyFaves?'Any distance':text('radius'),...on.filter(id=>id!=='radius').map(text),...($('hideDown').checked?[]:['Not-operational shown'])];
+ const changed=on.length>0||!$('hideDown').checked;
+ $('filterBtn').innerHTML=`<span><b>Filters</b> · ${parts.map(esc).join(' · ')}</span>`;$('filterBtn').toggleAttribute('data-on',changed);$('resetBtn').classList.toggle('hidden',!changed);
+ return changed;
+}
+function resetFilters(){for(const id in FILTERS)$(id).value=FILTERS[id];$('hideDown').checked=true;$('radius').dispatchEvent(new Event('change'))}
+function emptyHtml(rad){
+ if(onlyFaves&&!favs.size)return 'No favourites yet. Tap a charger, then “☆ Save”, to keep it here.';
+ if(rad&&current.length)return widerHtml(rad);
+ if(!stations.length)return 'No station data loaded yet. Open Filters and tap “Refresh stations”.';
+ return `<p>No matching chargers.</p>${showFilters()||$('search').value.trim()?'<button class="btn primary" data-reset>Clear search and filters</button>':''}`;
+}
 function renderList(){
+ showFilters();
  const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';if(!locating)$('closestBox').checked=!!me&&$('sort').value==='dist';
  let list=current;const rad=radiusKm();if(rad)list=list.filter(s=>s.d<=rad);const inRad=list.length;
  if(inView()){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
  const page=list.slice(0,shown),known=cheap?list.filter(s=>s.best<Infinity).length:0;
- $('results').innerHTML=page.map((s,i)=>(cheap&&i===known&&sessionOk()?'<h3 class="split">Total price not known</h3>':'')+card(s,i)).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${rad&&current.length?widerHtml(rad):stations.length?'No matching stations in the loaded data. Try changing the filters.':'No station data loaded yet. Tap “Refresh stations”.'}</div>`;
+ $('results').innerHTML=page.map((s,i)=>(cheap&&i===known&&sessionOk()?'<h3 class="split">Total price not known</h3>':'')+card(s,i)).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${emptyHtml(rad)}</div>`;
  if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleDateString('en-AU',{dateStyle:'medium'})}`:'';$('status').textContent=`${locNote?locNote+' · ':''}${rad?`${inRad.toLocaleString()} within ${rad} km of you · ${stations.length.toLocaleString()} in Australia`:`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations`}${cheap&&sessionOk()?` · ${known.toLocaleString()} with a price to compare, cheapest first`:''}${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${age}${!me&&!locNote&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
 }
 function widerHtml(rad){
@@ -1600,7 +1619,7 @@ async function load(){
  if(key)jobs.push(loadOcm(key).catch(e=>problems.push('Open Charge Map '+e.message)));
  if(prefs.osm)jobs.push(loadOsm().catch(e=>problems.push('OpenStreetMap '+e.message)));
  await Promise.all(jobs);rebuild();$('refresh').disabled=false;
- if(!stations.length)$('status').textContent='Could not load any stations. Check your connection and tap “Refresh stations”.';
+ if(!stations.length)$('status').textContent='Could not load any stations. Check your connection, then open Filters and tap “Refresh stations”.';
  if(problems.length)toast('Could not refresh: '+problems.join('; ')+(stations.length?'. Showing saved data.':''),8000);
  else toast(`Loaded ${stations.length.toLocaleString()} stations.`);
  
@@ -1642,6 +1661,8 @@ document.addEventListener('click',e=>{
 /* ---------- find tab wiring ---------- */
 $('saveKey').onclick=()=>{localStorage.setItem(LS.key,$('apiKey').value.trim());load()};
 $('refresh').onclick=load;
+$('filterBtn').onclick=()=>{const open=!$('filters').classList.toggle('hidden');$('filterBtn').setAttribute('aria-expanded',open)};
+$('resetBtn').onclick=()=>{resetFilters();$('filterBtn').focus()};
 $('search').addEventListener('input',debounce(render,200));
 ['speed','plug','price','operator','sort','hideDown'].forEach(id=>$(id).addEventListener('change',render));
 // After a search, or on Favourites, the map opens on the chargers listed; otherwise it opens around the driver.
@@ -1653,7 +1674,7 @@ $('radius').addEventListener('change',async()=>{
  prefs.radius=$('radius').value;savePrefs();locNote='';
  await locateForRadius();zoomRadius();render();
 });
-$('results').addEventListener('click',e=>{const b=e.target.closest('[data-radius]');if(b){$('radius').value=b.dataset.radius;zoomRadius();render()}});
+$('results').addEventListener('click',e=>{if(e.target.closest('[data-reset]')){$('search').value='';resetFilters();return}const b=e.target.closest('[data-radius]');if(b){$('radius').value=b.dataset.radius;zoomRadius();render()}});
 $('favfilter').onclick=()=>{onlyFaves=!onlyFaves;$('favfilter').textContent=onlyFaves?'Show all stations':'★ Favourites';$('favfilter').setAttribute('aria-pressed',onlyFaves);render()};
 // One tap for cheapest first, another for nearest first. Chargers without a total follow, nearest first.
 // Ticked when the list is sorted nearest first from the driver's position. Unticking swaps to cheapest, so one of the two stays on.
