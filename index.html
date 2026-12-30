@@ -743,6 +743,12 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .scost{margin:4px 0}.stop .scost b{font-size:18px;color:var(--green)}.stop .scost.none b{font-size:14px;color:var(--amber)}.result.gap{border:1px solid var(--amber)}
 .month{border-top:1px solid var(--line)}.month summary{cursor:pointer;padding:12px 0}.month summary b{margin-right:10px}.month summary span{color:var(--muted);font-size:13px}
 .entry{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;margin:0 0 8px;background:var(--panel2);border-radius:10px}.entry strong{font-size:18px;color:var(--green)}.entry .acts{grid-column:1/-1}.entry button{padding:6px 10px;font-size:12px;margin:4px 6px 0 0}
+.reshead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 8px}.reshead h2{font-size:17px;margin:0;scroll-margin-top:85px}#mapBtn{border-color:var(--accent);font-weight:600}#mapWrap{scroll-margin-top:80px}
+details.station{padding:0}.station>summary{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;list-style:none;border-radius:12px}.station>summary::-webkit-details-marker{display:none}
+.station>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.station[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.sname{flex:1;min-width:0}.sname h3{margin:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.sname p{margin:2px 0 0}.sname .down{color:var(--red);font-weight:600}
+.stot{flex:none;max-width:45%;text-align:right;font-size:12px;color:var(--muted)}.stot b{display:block;font-size:20px;line-height:1.25;color:var(--green)}.stot .rng{font-size:15px}.stot div+div{margin-top:3px}.stot div+div b{font-size:15px}.stot .qno{font-size:14px;color:var(--ink)}.stot .qbest{display:inline-block;font-size:11px;padding:1px 6px}
+.sbody{padding:2px 12px 12px;border-top:1px solid var(--line)}
 @media(max-width:520px){h1{font-size:17px}header small{display:none}.filters select{min-width:0;width:100%}.filters label{flex:1 1 45%}}
 </style>
 </head>
@@ -798,14 +804,16 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <label>Sort<select id="sort"><option value="dist">Nearest first</option><option value="cheap">Cheapest for my car</option><option value="power">Fastest first</option><option value="name">Name A–Z</option><option value="verified">Recently verified</option></select></label>
 <div style="display:flex;flex-direction:column;gap:0">
 <label class="check"><input type="checkbox" id="hideDown" checked> Hide reported not-operational</label>
-<label class="check"><input type="checkbox" id="inView"> List only what's in map view</label>
 </div>
 </div>
 <p class="small" style="margin:8px 2px 0">Listed prices can be old. Check the price and live plug status in the network’s app before you go.</p>
 <div class="status" id="status" role="status" aria-live="polite">Loading Australian chargers…</div>
+<div class="reshead"><h2 id="resultsTop">Chargers</h2><button type="button" id="mapBtn" aria-expanded="false" aria-controls="mapWrap">🗺️ Show map</button></div>
+<div id="mapWrap" class="hidden">
 <div id="map" class="map" role="region" aria-label="Map of charging stations"></div>
 <div class="legend" aria-hidden="true"><span><i class="dot" style="background:var(--purple)"></i>150+ kW</span><span><i class="dot" style="background:var(--green)"></i>50–149 kW DC</span><span><i class="dot" style="background:var(--teal)"></i>DC under 50 kW</span><span><i class="dot" style="background:var(--blue)"></i>AC</span><span><i class="dot" style="background:#94a3b8"></i>Power unknown</span><span><i class="dot" style="background:transparent;border:2px solid var(--amber)"></i>Free listed</span><span><i class="dot" style="background:var(--red)"></i>Reported not operational</span></div>
-<h2 id="resultsTop" style="font-size:17px;margin:16px 0 4px;scroll-margin-top:80px">Station results</h2>
+<label class="check"><input type="checkbox" id="inView"> List only what's in map view</label>
+</div>
 <div id="results"></div>
 </section>
 
@@ -964,7 +972,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <script src="stations-au.js"></script>
 <script>
 'use strict';
-const APP_VERSION='5.11.0';
+const APP_VERSION='5.12.0';
 const $=id=>document.getElementById(id);
 const LS={key:'evcf-key',favs:'evcf-favs',veh:'evcf-vehicles',prefs:'evcf-prefs',mine:'evcf-mine',session:'evcf-session',prices:'evcf-prices',notes:'evcf-notes',log:'evcf-log'};
 const PAGE=60;
@@ -1293,16 +1301,16 @@ function quotes(s,now=new Date(),stop=null){
  return useful.length?useful:[out[0]];
 }
 const cents=p=>`${+(p*100).toFixed(1)}c`,dollars=x=>`$${x.toFixed(2)}`;
-function quoteHtml(s,best){
- const Q=quotes(s);if(!Q.length)return '';
+function quoteLines(s,Q){
  const both=s.plugs.has('ccs2')&&s.plugs.has('type2');
- const line=(o,i)=>{
+ return Q.map(o=>{
   // Only a site with both plugs needs to say which one a total is for.
-  const tag=both&&o.kind,time=(tag?o.kind+' ':'')+(o.mins!=null?`${tag?'~':'about '}${fmtMin(o.mins)}`:'time unknown');
-  if(o.hi==null)return `<div class="qmain"><b class="qno">${o.nofit?'Doesn’t fit':'No total'}</b>${o.nofit?'':`<span>${time}</span>`}</div><div class="small">${esc(o.why)}</div>`;
-  const tot=o.free?'Free':o.hi-o.lo<.005?dollars(o.hi):`${dollars(o.lo)} to ${dollars(o.hi)}`;
-  return `<div class="qmain">${i===0&&best?'<span class="qbest">Cheapest</span>':''}<b>${tot}</b><span>${time}</span></div>`};
- return `<div class="quote${Q[0].hi==null?' none':''}">${Q.map((o,i)=>`<div class="qopt">${line(o,i)}</div>`).join('')}</div>`;
+  const tag=both&&o.kind,time=(tag?o.kind+' ':'')+(o.mins!=null?`${tag?'~':'about '}${fmtMin(o.mins)}`:'time unknown'),range=o.hi!=null&&!o.free&&o.hi-o.lo>=.005;
+  return {o,time,range,tot:o.hi==null?(o.nofit?'Doesn’t fit':'No total'):o.free?'Free':range?`${dollars(o.lo)} to ${dollars(o.hi)}`:dollars(o.hi)}});
+}
+function quoteHtml(s,Q=quotes(s)){
+ if(!Q.length)return '';
+ return `<div class="quote${Q[0].hi==null?' none':''}">${quoteLines(s,Q).map(({o,time,tot})=>`<div class="qopt">${o.hi==null?`<div class="qmain"><b class="qno">${tot}</b>${o.nofit?'':`<span>${time}</span>`}</div><div class="small">${esc(o.why)}</div>`:`<div class="qmain"><b>${tot}</b><span>${time}</span></div>`}</div>`).join('')}</div>`;
 }
 /* ---------- charge settings ---------- */
 function refreshCosts(){if(!stations.length)return;current=filtered();renderList();}
@@ -1332,7 +1340,14 @@ function initMap(){
  tileLayer().addTo(map);
  markerLayer=L.layerGroup().addTo(map);
  map.on('click',e=>{if(adding)setPlace(e.latlng.lat,e.latlng.lng)});
- map.on('moveend',()=>{if($('inView').checked){shown=PAGE;renderList()}});
+ map.on('moveend',()=>{if(inView()){shown=PAGE;renderList()}});
+}
+const mapOpen=()=>!$('mapWrap').classList.contains('hidden'),inView=()=>!!map&&mapOpen()&&$('inView').checked;
+function showMap(on){
+ if(on===mapOpen())return;
+ $('mapWrap').classList.toggle('hidden',!on);$('mapBtn').setAttribute('aria-expanded',on);$('mapBtn').textContent=on?'✕ Hide map':'🗺️ Show map';
+ if(on&&map){map.invalidateSize();if(zoomWaiting)zoomRadius()}
+ if($('inView').checked&&stations.length)refreshCosts();
 }
 function showMe(){if(!map||!me)return;if(meMarker)meMarker.setLatLng(me);else meMarker=L.circleMarker(me,{radius:8,color:'#fff',weight:3,fillColor:'#2d8cff',fillOpacity:1}).addTo(map).bindTooltip('You are here')}
 function popupHtml(s){
@@ -1365,7 +1380,7 @@ function renderMap(list){
 }
 function focusStation(id){
  const s=byId(id);if(!s||!map)return;
- selectTab('find');map.setView([s.lat,s.lon],Math.max(map.getZoom(),15));
+ selectTab('find');showMap(true);zoomWaiting=false;map.setView([s.lat,s.lon],Math.max(map.getZoom(),15));
  const m=markerById.get(String(id));if(m)m.openPopup();else L.popup().setLatLng([s.lat,s.lon]).setContent(popupHtml(s)).openOn(map);
  $('map').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -1374,7 +1389,7 @@ function focusStation(id){
 let locNote='',mapTouched=false,meAt=0;
 function radiusKm(){
  const r=$('radius').value;
- return r==='all'||!me||onlyFaves||$('inView').checked||$('search').value.trim()?0:Number(r);
+ return r==='all'||!me||onlyFaves||inView()||$('search').value.trim()?0:Number(r);
 }
 function zoomRadius(){
  const r=$('radius').value;if(r==='all'||!me||!map)return;
@@ -1419,15 +1434,19 @@ function filtered(){
  const cmp={cheap:(a,b)=>(a.best===b.best?0:a.best-b.best)||(a.best<Infinity?a.bestT-b.bestT:0)||(me?a.d-b.d:a.t.localeCompare(b.t)),dist:(a,b)=>me?a.d-b.d:a.t.localeCompare(b.t),power:(a,b)=>b.kw-a.kw||(me?a.d-b.d:0),name:(a,b)=>a.t.localeCompare(b.t),verified:(a,b)=>b.verT-a.verT}[sort];
  return out.sort(cmp);
 }
+// Each charger is one short row with its total; tapping it drops down the rest. Rows left open stay open when the list redraws.
+const openRows=new Set();
+document.addEventListener('toggle',e=>{const c=e.target;if(c.matches?.('details.station')&&c.isConnected)openRows[c.open?'add':'delete'](c.dataset.id)},true);
 function card(s,i){
- const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity;
- const d=s.d!=null?`<span class="pill dist">${fmtKm(s.d)} away</span>`:'';
- return `<article class="station" style="--sc:${colour(s)}"><h3>${esc(s.t)}</h3><p>${esc(s.op||'Operator not supplied')} · ${esc([s.town,s.st].filter(Boolean).join(', '))}</p><div class="pills">${d}<span class="pill kw">${s.kw?s.kw+' kW':'Power unknown'}</span><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc(s.addr||(s.near?'Near '+s.near:'Street address not supplied'))}${s.pc?' '+esc(s.pc):''}</p>${quoteHtml(s,best)}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+logBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</article>`;
+ const best=i===0&&$('sort').value==='cheap'&&s.best<Infinity,Q=quotes(s),place=[s.town,s.st].filter(Boolean).join(', ');
+ const facts=[s.d!=null?fmtKm(s.d):place,s.kw?s.kw+' kW':'',s.op].filter(Boolean).map(esc).join(' · ');
+ const total=Q.length?quoteLines(s,Q).map(({o,time,range,tot})=>`<div><b class="${o.hi==null?'qno':range?'rng':''}">${tot}</b>${o.nofit?'':time}</div>`).join(''):`<div>${priceLabel(s)}</div>`;
+ return `<details class="station" data-id="${esc(s.id)}" style="--sc:${colour(s)}"${openRows.has(String(s.id))?' open':''}><summary><div class="sname"><h3>${esc(s.t)}</h3><p>${facts}</p>${s.ok===false?`<p class="down">${esc(statusLabel(s))}</p>`:''}</div><div class="stot">${best?'<span class="qbest">Cheapest</span>':''}${total}</div></summary><div class="sbody"><div class="pills"><span class="pill ${s.price==='free'?'free':s.price==='cond'?'warn':''}">${priceLabel(s)}</span><span class="pill ${s.ok===false?'bad':s.ok?'ok':'warn'}">${esc(statusLabel(s))}</span>${fitsMine(s)||s.teslaOnly?'':`<span class="pill warn">${s.c.length?'May not fit CCS2/Type 2':'Plug not recorded'}</span>`}${srcPill(s)}</div><p>${esc(s.op||'Operator not supplied')}</p><p>${esc(plugsText(s))}${s.n?` · ${s.n} bay${s.n>1?'s':''}`:''}</p><p>${esc([s.addr||(s.near?'Near '+s.near:'Street address not supplied'),place].filter(Boolean).join(', '))}${s.pc?' '+esc(s.pc):''}</p>${Q.length&&Q[0].hi==null?`<p>${Q[0].nofit?'':'No total: '}${esc(Q[0].why)}</p>`:''}${costHtml(s)}${s.acc?`<p>Access: ${esc(s.acc)}</p>`:''}${actions(s,priceBtn(s)+logBtn(s)+`<button data-map="${esc(s.id)}" aria-label="Show on map" title="Show on map">Map</button>`)}</div></details>`;
 }
 function renderList(){
  const cheap=$('sort').value==='cheap';$('cheapBtn').setAttribute('aria-pressed',cheap);$('cheapBtn').textContent=cheap?'✓ Cheapest first':'↓ Cheapest first';if(!locating)$('closestBox').checked=!!me&&$('sort').value==='dist';
  let list=current;const rad=radiusKm();if(rad)list=list.filter(s=>s.d<=rad);const inRad=list.length;
- if($('inView').checked&&map){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
+ if(inView()){const b=map.getBounds();list=list.filter(s=>b.contains([s.lat,s.lon]))}
  const page=list.slice(0,shown),known=cheap?list.filter(s=>s.best<Infinity).length:0;
  $('results').innerHTML=page.map((s,i)=>(cheap&&i===known&&sessionOk()?'<h3 class="split">Total price not known</h3>':'')+card(s,i)).join('')+(list.length>shown?`<button class="more" id="more">Show more (${(list.length-shown).toLocaleString()} left)</button>`:'')||`<div class="card">${rad&&current.length?widerHtml(rad):stations.length?'No matching stations in the loaded data. Try changing the filters.':'No station data loaded yet. Tap “Refresh stations”.'}</div>`;
  if(stations.length){const age=dataTime?` · data from ${new Date(dataTime).toLocaleDateString('en-AU',{dateStyle:'medium'})}`:'';$('status').textContent=`${locNote?locNote+' · ':''}${rad?`${inRad.toLocaleString()} within ${rad} km of you · ${stations.length.toLocaleString()} in Australia`:`${current.length.toLocaleString()} of ${stations.length.toLocaleString()} stations`}${cheap&&sessionOk()?` · ${known.toLocaleString()} with a price to compare, cheapest first`:''}${noSpeed?` · ${noSpeed.toLocaleString()} more have no speed recorded (choose “Speed not recorded” to see them)`:''}${age}${!me&&!locNote&&$('sort').value==='dist'?' · tap “Near me” to sort by distance':''}`}
@@ -1539,7 +1558,7 @@ function openAdd(m){
  $('addTitle').textContent=m?'Edit your charger':'Add a missing charger';$('addPlace').textContent='No place set yet.';
  for(const [id,k] of [['addAddr','addr'],['addName','t'],['addOp','op'],['addPlug','plug'],['addKw','kw'],['addCost','cost'],['addNote','acc']])$(id).value=m?.[k]||'';
  $('addOps').innerHTML=[...KNOWN].sort().map(o=>`<option value="${esc(o)}">`).join('');
- selectTab('find');$('addForm').classList.remove('hidden');if(m)setPlace(m.lat,m.lon,m.addr);$('addForm').scrollIntoView({behavior:'smooth',block:'start'});
+ selectTab('find');showMap(true);$('addForm').classList.remove('hidden');if(m)setPlace(m.lat,m.lon,m.addr);$('addForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function closeAdd(){adding=null;$('addForm').classList.add('hidden');if(addPin){addPin.remove();addPin=null}}
 $('addOpen').onclick=()=>openAdd();$('addCancel').onclick=closeAdd;
@@ -1596,7 +1615,7 @@ function selectTab(id,focus){
  tabs.forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
  if(history.replaceState)history.replaceState(null,'','#'+id);
- setTimeout(()=>{if(id==='find'&&map){map.invalidateSize();if(zoomWaiting)zoomRadius()}if(id==='trip'&&tripMap)tripMap.invalidateSize()},50);
+ setTimeout(()=>{if(id==='find'&&map&&mapOpen()){map.invalidateSize();if(zoomWaiting)zoomRadius()}if(id==='trip'&&tripMap)tripMap.invalidateSize()},50);
 }
 tabs.forEach((t,i)=>{t.onclick=()=>selectTab(t.dataset.tab);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();selectTab(tabs[(i+d+tabs.length)%tabs.length].dataset.tab,true)}}});
 
@@ -1625,6 +1644,9 @@ $('saveKey').onclick=()=>{localStorage.setItem(LS.key,$('apiKey').value.trim());
 $('refresh').onclick=load;
 $('search').addEventListener('input',debounce(render,200));
 ['speed','plug','price','operator','sort','hideDown'].forEach(id=>$(id).addEventListener('change',render));
+// After a search, or on Favourites, the map opens on the chargers listed; otherwise it opens around the driver.
+function fitList(){if(map&&current.length){zoomWaiting=false;map.fitBounds(L.latLngBounds(current.map(s=>[s.lat,s.lon])),{padding:[20,20],maxZoom:15})}}
+$('mapBtn').onclick=()=>{const on=!mapOpen();showMap(on);if(!on)return;if(onlyFaves||$('search').value.trim())fitList();$('resultsTop').scrollIntoView({behavior:'smooth'})};
 $('inView').addEventListener('change',()=>{current=filtered();shown=PAGE;renderList()});
 $('radius').value=prefs.radius;if(!$('radius').value)$('radius').value='10';
 $('radius').addEventListener('change',async()=>{
@@ -1646,7 +1668,7 @@ $('cheapBtn').onclick=()=>{const on=$('sort').value!=='cheap';$('sort').value=on
 $('near').onclick=async()=>{
  selectTab('find');$('near').disabled=true;
  const old=me;me=null;
- try{await getLocation();const ch=$('sort').value==='cheap';if(!ch)$('sort').value='dist';if(map)map.setView(me,12);render();toast(ch?'Showing the cheapest near you.':'Sorted by distance from you.')}
+ try{await getLocation();const ch=$('sort').value==='cheap';if(!ch)$('sort').value='dist';if(map){zoomWaiting=false;map.setView(me,12)}render();toast(ch?'Showing the cheapest near you.':'Sorted by distance from you.')}
  catch(e){me=old;toast(e.message)}finally{$('near').disabled=false}
 };
 
@@ -1757,7 +1779,7 @@ renderLog();
 
 /* ---------- free tab ---------- */
 function updateFreeSummary(){const n=stations.filter(s=>s.price==='free').length,c=stations.filter(s=>s.price==='cond').length;$('freeResults').textContent=stations.length?`${n} records explicitly list free charging; ${c} more mention free with conditions.`:'Load station data first (Settings at the bottom of the page).'}
-$('freeLoad').onclick=()=>{$('price').value='free';$('radius').value='all';selectTab('find');render();if(map&&current.length)map.fitBounds(L.latLngBounds(current.map(s=>[s.lat,s.lon])),{padding:[20,20]})};
+$('freeLoad').onclick=()=>{$('price').value='free';$('radius').value='all';selectTab('find');render();showMap(true);fitList();$('mapWrap').scrollIntoView({behavior:'smooth'})};
 $('freeNear').onclick=async()=>{
  if(!stations.length){updateFreeSummary();return}
  $('freeNear').disabled=true;$('freeResults').textContent='Getting your location…';
